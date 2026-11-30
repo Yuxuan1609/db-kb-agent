@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "llm_calls": 0,
+  "sql_executions": 0,
+  "demos": [
+    {
+      "catalog_id": "demo_dispatch_v2",
+      "nodes": 3,
+      "edges": 3,
+      "texts": 7,
+      "source_versions": 5,
+      "derived_pages": 10
+    },
+    {
+      "catalog_id": "demo_settlement_v2",
+      "nodes": 3,
+      "edges": 3,
+      "texts": 4,
+      "source_versions": 3,
+      "derived_pages": 10
+    }
+  ],
+  "mounted_tools": [
+    "catalog_builder",
+    "catalog_finalize",
+    "db_kb_get_catalog",
+    "db_kb_get_domain",
+    "db_kb_get_edge",
+    "db_kb_get_lineage_context",
+    "db_kb_get_node",
+    "db_kb_get_text",
+    "db_kb_inspect_script",
+    "db_kb_mutate_catalog",
+    "db_kb_mutate_domain",
+    "db_kb_mutate_edge",
+    "db_kb_mutate_node",
+    "db_kb_mutate_text",
+    "db_kb_probe_source",
+    "db_kb_read_doc",
+    "db_kb_search",
+    "db_kb_sql_outline",
+    "db_kb_sync",
+    "db_kb_waterfall_check"
+  ],
+  "checks": [
+    "base prompts",
+    "two demo catalogs",
+    "derived views",
+    "dual plugin mounts",
+    "HTTP root/static/catalog/switch",
+    "DOCX/PDF parser imports",
+    "SQL parser import"
+  ]
+}

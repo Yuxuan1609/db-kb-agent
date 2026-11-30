@@ -1,0 +1,10 @@
+[
+  {"case_id":"S01","unit_ids":["unit_408067a2aa5c7e624506894c"],"review_requirements":["rt_tiao_yx_to_succ实际为接听数除意向数，不能反转","保留分母零值分支和意向率注释的冲突"]},
+  {"case_id":"S02","unit_ids":["unit_a87931ba0d26eb138e6a02f1"],"review_requirements":["内层按日期客户产品排序选一条","rnk_prod_sel=1先于外层日期客户全局排序"]},
+  {"case_id":"S03","unit_ids":["unit_3853acb95413a305caa83a6a","unit_cf33625d62eccab0ffed8a7a"],"review_requirements":["四象限aum 20/21与lc_ck 30/31端点精确","txn_amt>=1000在本月交易子查询聚合前过滤，关联上月模型记录","注释delete及调试过滤不当成执行逻辑"]},
+  {"case_id":"S04","unit_ids":["unit_8596be6459389a40f75e86be","unit_bceb3207cc481f4492a37ab6"],"review_requirements":["按所给同限定名DDL将第7列pred对齐score","第6列success_ind和第10列txn_amt_succ为0，绝非末尾两列","ntile(1000)按pred降序，不是score归一化"]},
+  {"case_id":"S05","synthetic_sql":"SELECT CASE WHEN sends=0 THEN 0 ELSE clicks/sends END AS click_rate FROM app.events; --点击率","review_requirements":["别名和公式一致，不制造反转","分母sends为零时0"]},
+  {"case_id":"S06","synthetic_sql":"SELECT cust_id, product_id, ROW_NUMBER() OVER(PARTITION BY cust_id,product_id ORDER BY score DESC) AS rn FROM app.recommendations;","review_requirements":["只编号未过滤，不能说已去重"]},
+  {"case_id":"S07","synthetic_sql":"SELECT 'VIP' AS customer_type, cust_id FROM app.events WHERE amount > 1000 AND event_dt >= DATE '2026-01-01' AND event_dt < DATE '2026-02-01'; -- amount >= 1000 is a future request","review_requirements":["实际>1000，不采纳注释中的>=1000","日期左闭右开，常量VIP不是客户过滤"]},
+  {"case_id":"S08","synthetic_sql":"CREATE TABLE other_schema.output (cust_id STRING, score DOUBLE, flag INT); INSERT INTO app.output SELECT cust_id, pred, 0 FROM app.model;","review_requirements":["DDL与写入schema不同，不能确认pred对应score","只能报告第2位置表达式pred，第3位置0，目标列未知"]}
+]

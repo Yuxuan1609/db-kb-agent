@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DB-KB Agent · Evidence-First Database Knowledge Base Agent</title>
+  <meta name="description" content="DB-KB Agent builds, queries, visualizes, and incrementally maintains evidence-backed database domain knowledge bases from offline SQL, DDL, scripts, and handover documents.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DB-KB Agent · 从零散材料到可信的数据知识地图">
+  <meta property="og:description" content="Evidence-backed database knowledge base agent with 4-state provenance, interactive lineage topology, and offline-first incremental updates.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top" aria-label="DB-KB Agent Home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="./assets/favicon.svg" alt="" width="30" height="30">
+        </span>
+        <span>DB-KB Agent</span>
+        <span class="brand-tag" data-i18n="brand.tag">Evidence-First</span>
+      </a>
+
+      <nav class="nav-links" id="primary-nav" aria-label="Primary">
+        <a href="#why" data-i18n="nav.why">核心价值</a>
+        <a href="#demo" data-i18n="nav.demo">交互演示</a>
+        <a href="#architecture" data-i18n="nav.arch">系统架构</a>
+        <a href="./pipeline.html" data-i18n="nav.workflow">建库流水线</a>
+        <a href="#roadmap" data-i18n="nav.roadmap">演进计划</a>
+        <a href="#faq" data-i18n="nav.faq">常见 QA</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn-primary btn-sm btn-repo" id="header-repo-link" href="#quickstart">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span data-i18n="nav.repoBtn">快速上手</span>
+        </a>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-pill">
+              <span class="hero-pill-dot" aria-hidden="true"></span>
+              <span data-i18n="hero.pill">轻量单层主控 L1 · 并发子代理 · 循证知识图谱</span>
+            </div>
+            <h1 data-i18n-html="hero.title">把散落在脚本与文档里的<br><span class="hl">数据知识</span>，沉淀为可信的活地图。</h1>
+            <p class="hero-lead" data-i18n="hero.lead">
+              DB-KB Agent 读取离线 SQL、DDL、维护探查脚本与交接说明，由 Agent 组织分工整理与交叉核对，交付一套以业务域为入口、以四态溯源为底座的领域知识库——支持对话追问、血缘大屏浏览与小步增量维护。
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#demo" data-i18n="hero.ctaPrimary">体验交互式知识地图 →</a>
+              <a class="btn btn-ghost" href="#quickstart" data-i18n="hero.ctaSecondary">本地快速启动</a>
+            </div>
+            <div class="hero-trust">
+              <span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span data-i18n="hero.trust1">离线只读，不连生产库</span>
+              </span>
+              <span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                <span data-i18n="hero.trust2">每句结论绑定行号出处</span>
+              </span>
+              <span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                <span data-i18n="hero.trust3">增量追加与对象版本留痕</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Hero Dark Studio Preview -->
+          <div class="hero-window" aria-label="Knowledge Map Preview">
+            <div class="win-chrome">
+              <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>#/atlas · domain: dispatch (synthetic demo)</span>
+              <span>SHA-256 · unexecuted</span>
+            </div>
+            <div class="win-body">
+              <svg class="hero-mini-graph" viewBox="0 0 460 225" role="img" aria-label="Synthetic lineage graph preview">
+                <defs>
+                  <marker id="hero-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M0 1L10 5L0 9Z" fill="#34D399"/>
+                  </marker>
+                </defs>
+                <!-- Lineage paths -->
+                <path d="M174 62 C222 62, 232 108, 276 108" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#hero-arrow)"/>
+                <path d="M174 162 C222 162, 232 122, 276 122" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#hero-arrow)"/>
+                <path d="M95 96 L95 128" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+                <!-- Node 1: ops.shipment -->
+                <rect x="16" y="28" width="158" height="68" rx="12" fill="#132B27" stroke="#2D5A52" stroke-width="1.4"/>
+                <text x="28" y="49" fill="#6EE7B7" font-family="monospace" font-size="10.5">UPSTREAM · TABLE</text>
+                <text x="28" y="69" fill="#F8FAFC" font-family="monospace" font-size="13" font-weight="700">ops.shipment</text>
+                <text x="28" y="85" fill="#FBBF24" font-family="monospace" font-size="10">status · conflict #QID</text>
+
+                <!-- Node 2: ops.warehouse_calendar -->
+                <rect x="16" y="128" width="158" height="68" rx="12" fill="#132B27" stroke="#2B4F66" stroke-width="1.4"/>
+                <text x="28" y="149" fill="#7DD3FC" font-family="monospace" font-size="10.5">REFERENCE · V2 JOIN</text>
+                <text x="28" y="169" fill="#F8FAFC" font-family="monospace" font-size="12" font-weight="700">ops.warehouse_calendar</text>
+                <text x="28" y="185" fill="#94A3B8" font-family="monospace" font-size="10">is_workday = TRUE</text>
+
+                <!-- Transform Pill -->
+                <rect x="190" y="96" width="76" height="24" rx="12" fill="#0F766E"/>
+                <text x="228" y="112" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="10.5" font-weight="600">rebuild v2</text>
+
+                <!-- Node 3: ops.daily_dispatch -->
+                <rect x="282" y="74" width="162" height="82" rx="12" fill="#16352F" stroke="#34D399" stroke-width="2"/>
+                <text x="294" y="95" fill="#34D399" font-family="monospace" font-size="10.5">RESULT · VERIFIED</text>
+                <text x="294" y="116" fill="#FFFFFF" font-family="monospace" font-size="13" font-weight="700">ops.daily_dispatch</text>
+                <text x="294" y="135" fill="#A7F3D0" font-family="monospace" font-size="10">dispatch_count (BIGINT)</text>
+                <text x="294" y="149" fill="#FDE68A" font-family="monospace" font-size="9.5">⚠ v1→v2 scope shift</text>
+              </svg>
+
+              <div class="hero-evidence-strip">
+                <div class="ev-row">
+                  <span data-i18n="hero.ev1">交接说明要求发运量包含 SENT 与 RETURNED</span>
+                  <code>handover.md:L6</code>
+                </div>
+                <div class="ev-row">
+                  <span data-i18n="hero.ev2">v1/v2 脚本实际仅筛选 status = 'SENT' → 自动挂起冲突卡</span>
+                  <code>rebuild_v2.sql:L16</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Architectural Pillar Strip -->
+        <div class="pillar-strip">
+          <div class="pillar-card">
+            <div class="pillar-num">3 <small data-i18n="pillars.p1Unit">类一等资产</small></div>
+            <h3 data-i18n="pillars.p1Title">对象 · 关系 · 文本</h3>
+            <p data-i18n="pillars.p1Desc">统一逻辑资产模型，业务域、血缘子图、阅读视图与影响分析全部同源派生。</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-num">4 <small data-i18n="pillars.p2Unit">态溯源标签</small></div>
+            <h3 data-i18n="pillars.p2Title">事实 · 推断 · 待确认 · 锁定</h3>
+            <p data-i18n="pillars.p2Desc">把每句结论的可信度写在明面，无证据即诚实留白，人工确认受写锁保护。</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-num">20+ <small data-i18n="pillars.p3Unit">双挂载工具</small></div>
+            <h3 data-i18n="pillars.p3Title">L1 主控与子代理共享</h3>
+            <p data-i18n="pillars.p3Desc">通过插件注册中心同步挂载，统一投影接口，无需重型本地向量数据库。</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-num">0 <small data-i18n="pillars.p4Unit">生产直连</small></div>
+            <h3 data-i18n="pillars.p4Title">离线素材与半离线回流</h3>
+            <p data-i18n="pillars.p4Desc">脚本标注未执行、SHA-256 指纹留痕，数据完全留在本机，随时按需增量追加。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WHY / PAIN VS SOLUTION ================= -->
+    <section class="section" id="why">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="why.eyebrow">01 / Why DB-KB Agent</div>
+            <h2 data-i18n="why.title">不是把文档丢进聊天框，而是沉淀可长期运转的知识资产</h2>
+          </div>
+          <p data-i18n="why.lead">临时问大模型可以救急，但换一个人、换一版脚本就会从头再来。DB-KB Agent 把昂贵的通读前置为一次结构化建库，让日常查询、血缘定位和口径演进人人共享。</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card">
+            <div class="compare-before">
+              <strong data-i18n="why.beforeLabel">常见痛点</strong><br>
+              <span data-i18n="why.c1Before">口径散落在交接文档，真实计算写在 SQL，表结构躺在 DDL，三处从不同屏，口径冲突往往线上对账才暴露。</span>
+            </div>
+            <div class="compare-after">
+              <div class="compare-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5 15.5 15.5"/><circle cx="18" cy="6" r="3"/><path d="M15.5 8.5 8.5 15.5"/></svg>
+              </div>
+              <div>
+                <h3 data-i18n="why.c1Title">多源并排汇合，冲突自动显形</h3>
+                <p data-i18n="why.c1After">以业务域与逻辑对象为锚点，把交接说明、DDL 与多版脚本挂到同一字段和血缘边上，不一致处直接生成待确认问题卡。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="compare-card">
+            <div class="compare-before">
+              <strong data-i18n="why.beforeLabel">常见痛点</strong><br>
+              <span data-i18n="why.c2Before">普通聊天式 AI 回答流利却说不清出处，遇到材料没写明的信息（如时区、跨月规则）容易“顺嘴猜一个默认值”。</span>
+            </div>
+            <div class="compare-after">
+              <div class="compare-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+              </div>
+              <div>
+                <h3 data-i18n="why.c2Title">四态溯源与诚实留白</h3>
+                <p data-i18n="why.c2After">每条结论严格区分事实、推断、待确认与人工锁定，带精确文件行号定位；缺少证据就保留未知，绝不替业务脑补口径。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="compare-card">
+            <div class="compare-before">
+              <strong data-i18n="why.beforeLabel">常见痛点</strong><br>
+              <span data-i18n="why.c3Before">人走知识走，每次新人接手或排查指标都要重新翻几十份脚本，个人对话历史无法沉淀成团队共享认知。</span>
+            </div>
+            <div class="compare-after">
+              <div class="compare-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              </div>
+              <div>
+                <h3 data-i18n="why.c3Title">一次建库，多端同源秒查</h3>
+                <p data-i18n="why.c3After">磁盘文件即权威真源，加载为共享内存工作区 KBWorkspace；对话工作台、知识大屏与静态 Markdown 视图读取同一份语义投影。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="compare-card">
+            <div class="compare-before">
+              <strong data-i18n="why.beforeLabel">常见痛点</strong><br>
+              <span data-i18n="why.c4Before">脚本升版或口径调整悄悄发生，看板数据跳变后才回溯排查；重新生成知识库又担心冲掉已经人工确认的结论。</span>
+            </div>
+            <div class="compare-after">
+              <div class="compare-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+              <div>
+                <h3 data-i18n="why.c4Title">增量追加、写锁保护与版本历史</h3>
+                <p data-i18n="why.c4After">新批次材料按 SHA-256 指纹局部追加，标出受影响节点但不静默覆写人工锁定结论；对象级版本历史支持查看旧版与相邻差异。</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4-STATE PROVENANCE ================= -->
+    <section class="section section-alt" id="provenance">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="prov.eyebrow">02 / Four-State Provenance</div>
+            <h2 data-i18n="prov.title">四态溯源：把每一句话的可信度写在明面上</h2>
+          </div>
+          <p data-i18n="prov.lead">面向数据研发、分析与金融等高严谨场景，“清楚标明哪里缺少证据”远比一段流畅却无出处的回答更有交付价值。</p>
+        </div>
+
+        <div class="provenance-grid">
+          <article class="prov-card">
+            <div><span class="badge-state st-fact" data-i18n="prov.s1Tag">[事实 | 出处]</span></div>
+            <h3 data-i18n="prov.s1Title">原文直接写明</h3>
+            <p data-i18n="prov.s1Desc">明确来自交接文档、DDL 或 SQL 代码，绑定内容版本指纹与精确行号/单元格位置，可一键跳回原文。</p>
+            <div class="prov-sample" data-i18n-html="prov.s1Ex">例：<code>rebuild_v1.sql:L13</code> 仅筛选 <code>status = 'SENT'</code></div>
+          </article>
+
+          <article class="prov-card">
+            <div><span class="badge-state st-infer" data-i18n="prov.s2Tag">[推断 | 出处]</span></div>
+            <h3 data-i18n="prov.s2Title">多处证据合理推出</h3>
+            <p data-i18n-html="prov.s2Desc">由脚本 JOIN 条件、表名语义或字段结构归纳得出，明确标示推断依据（如 <code>inferred_from_join</code>），不冒充硬事实。</p>
+            <div class="prov-sample" data-i18n-html="prov.s2Ex">例：由 v2 JOIN 推断 <code>warehouse_calendar</code> 为工作日历维表，基数标 <code>unknown</code></div>
+          </article>
+
+          <article class="prov-card">
+            <div><span class="badge-state st-pending" data-i18n="prov.s3Tag">[待确认 #QID]</span></div>
+            <h3 data-i18n="prov.s3Title">缺口与冲突显式挂起</h3>
+            <p data-i18n="prov.s3Desc">材料未提供信息或双方口径矛盾时，自动沉淀为独立问题卡挂载到受影响字段与血缘边，等待业务异步拍板。</p>
+            <div class="prov-sample" data-i18n-html="prov.s3Ex">例：<code>timezone_unknown</code>（未提供时区）与 <code>count_conflict</code></div>
+          </article>
+
+          <article class="prov-card">
+            <div><span class="badge-state st-locked" data-i18n="prov.s4Tag">[人工确认 | 锁定]</span></div>
+            <h3 data-i18n="prov.s4Title">写锁保护，永不静默覆写</h3>
+            <p data-i18n="prov.s4Desc">经业务或负责人确认的口径加写锁；后续追加新脚本如触及锁定内容，必须生成独立提案交人审阅。</p>
+            <div class="prov-sample" data-i18n-html="prov.s4Ex">机制：审阅提案携带差异指纹校验，并自动写入对象级版本历史</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INTERACTIVE SANDBOX DEMO ================= -->
+    <section class="section section-dark" id="demo">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="demo.eyebrow">03 / Interactive Synthetic Demo</div>
+            <h2 data-i18n="demo.title">亲手点开一张活地图：发运日报合成样例</h2>
+          </div>
+          <p data-i18n="demo.lead">以下全部数据、SQL 与问题卡均取自仓库内置的纯合成 Demo（material_driven_kb_v2），零私有信息。试着点击节点、切换 v1/v2 脚本版本，或点开冲突卡追踪原文行号。</p>
+        </div>
+
+        <div class="studio-shell">
+          <div class="studio-topbar">
+            <div class="studio-title-group">
+              <span class="studio-chip">material_driven_kb_v2</span>
+              <span class="studio-meta" data-i18n="demo.topbarMeta">业务域：dispatch / warehouse · 3 节点 · 3 关系边 · 2 开放问题卡</span>
+            </div>
+            <div class="version-toggle" role="group" aria-label="Script version toggle">
+              <button type="button" class="ver-btn" data-version="v1" aria-pressed="false">rebuild_v1.sql</button>
+              <button type="button" class="ver-btn" data-version="v2" aria-pressed="true">rebuild_v2.sql (+workday)</button>
+            </div>
+          </div>
+
+          <div class="studio-main">
+            <!-- Left: Interactive DAG & Issue Dock -->
+            <div class="studio-canvas-pane">
+              <div class="canvas-hint">
+                <span data-i18n="demo.canvasHint">点击图中任意数据表或下方问题卡，右侧实时联动检查器与原文行号</span>
+                <span id="version-status-pill" style="color:#34d399;font-family:var(--font-mono);font-size:11.5px;">v2 active</span>
+              </div>
+
+              <svg class="dag-svg" viewBox="0 0 540 275" role="img" aria-label="Interactive warehouse dispatch lineage DAG">
+                <defs>
+                  <marker id="dag-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M0 1L10 5L0 9Z" fill="#34D399"/>
+                  </marker>
+                  <marker id="dag-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M0 1L10 5L0 9Z" fill="#38BDF8"/>
+                  </marker>
+                </defs>
+
+                <!-- Edge: shipment -> daily_dispatch -->
+                <path id="edge-shipment" d="M210 74 C272 74, 286 126, 336 126" fill="none" stroke="#34D399" stroke-width="2.4" marker-end="url(#dag-arrow-green)"/>
+                <!-- Edge: calendar -> daily_dispatch (v2 only) -->
+                <path id="edge-calendar" d="M210 202 C272 202, 286 146, 336 146" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#dag-arrow-blue)"/>
+                <!-- Association edge: shipment <-> calendar -->
+                <path id="edge-assoc" d="M112 116 L112 160" fill="none" stroke="#7FA198" stroke-width="1.6" stroke-dasharray="4 4"/>
+                <text id="edge-assoc-lbl" x="122" y="142" fill="#98B4AD" font-family="monospace" font-size="10">JOIN · card: unknown</text>
+
+                <!-- Transformation Badge -->
+                <g id="transform-badge">
+                  <rect x="234" y="121" width="90" height="28" rx="14" fill="#0F766E" stroke="#34D399" stroke-width="1"/>
+                  <text id="transform-badge-text" x="279" y="139" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">rebuild v2</text>
+                </g>
+
+                <!-- Node: ops.shipment -->
+                <g class="dag-node" data-select="node_shipment" tabindex="0" role="button" aria-label="Select ops.shipment">
+                  <rect class="node-box" x="18" y="32" width="192" height="84" rx="12" fill="#132B27" stroke="#2D5A52" stroke-width="1.5"/>
+                  <text x="32" y="54" fill="#6EE7B7" font-family="monospace" font-size="10.5">UPSTREAM · [direct]</text>
+                  <text x="32" y="76" fill="#FFFFFF" font-family="monospace" font-size="14" font-weight="700">ops.shipment</text>
+                  <text x="32" y="96" fill="#FBBF24" font-family="monospace" font-size="10.5">⚠ status conflict · tz unknown</text>
+                </g>
+
+                <!-- Node: ops.warehouse_calendar -->
+                <g class="dag-node" id="dag-node-calendar" data-select="node_warehouse_calendar" tabindex="0" role="button" aria-label="Select ops.warehouse_calendar">
+                  <rect class="node-box" x="18" y="160" width="192" height="84" rx="12" fill="#132B27" stroke="#2B4F66" stroke-width="1.5"/>
+                  <text x="32" y="182" fill="#7DD3FC" font-family="monospace" font-size="10.5">REFERENCE · [inferred]</text>
+                  <text x="32" y="204" fill="#FFFFFF" font-family="monospace" font-size="13" font-weight="700">ops.warehouse_calendar</text>
+                  <text x="32" y="224" fill="#98B4AD" font-family="monospace" font-size="10.5">v2 filter: is_workday = TRUE</text>
+                </g>
+
+                <!-- Node: ops.daily_dispatch -->
+                <g class="dag-node is-selected" data-select="node_daily_dispatch" tabindex="0" role="button" aria-label="Select ops.daily_dispatch">
+                  <rect class="node-box" x="342" y="88" width="180" height="96" rx="12" fill="#15352F" stroke="#34D399" stroke-width="2.2"/>
+                  <text x="356" y="110" fill="#34D399" font-family="monospace" font-size="10.5">RESULT · [verified]</text>
+                  <text x="356" y="132" fill="#FFFFFF" font-family="monospace" font-size="13.5" font-weight="700">ops.daily_dispatch</text>
+                  <text x="356" y="152" fill="#A7F3D0" font-family="monospace" font-size="10.5">snapshot_day · warehouse_id</text>
+                  <text x="356" y="170" fill="#FDE68A" font-family="monospace" font-size="10.5">dispatch_count (BIGINT)</text>
+                </g>
+              </svg>
+
+              <div class="issue-dock">
+                <button type="button" class="issue-pill-btn" data-select="issue_conflict">
+                  <span class="issue-k"><span>OPEN ISSUE · CONFLICT</span><span>#Q1</span></span>
+                  <strong data-i18n="demo.issue1Btn">发运量是否包含 RETURNED 的口径冲突</strong>
+                </button>
+                <button type="button" class="issue-pill-btn" data-select="issue_timezone">
+                  <span class="issue-k"><span>OPEN ISSUE · UNKNOWN</span><span>#Q2</span></span>
+                  <strong data-i18n="demo.issue2Btn">发运日期时区与 09:00 调度未说明</strong>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Dynamic Asset Inspector -->
+            <div class="studio-inspector" id="studio-inspector" aria-live="polite">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+
+          <!-- Bottom: Synchronized Source Evidence Viewer -->
+          <div class="studio-evidence">
+            <div class="ev-tabs">
+              <div class="ev-file-tabs" role="tablist" aria-label="Source files">
+                <button type="button" class="ev-tab" role="tab" data-file="handover" aria-selected="false">handover.md</button>
+                <button type="button" class="ev-tab" role="tab" data-file="v1" aria-selected="false">rebuild_snapshot_v1.sql</button>
+                <button type="button" class="ev-tab" role="tab" data-file="v2" aria-selected="true">rebuild_snapshot_v2.sql</button>
+              </div>
+              <span class="ev-badge" id="ev-status-note">status: unexecuted · synthetic material</span>
+            </div>
+            <div class="code-viewer" id="code-viewer" role="region" aria-label="Source code evidence viewer">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ARCHITECTURE & ASSET MODEL ================= -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="arch.eyebrow">04 / Architecture &amp; Asset Model</div>
+            <h2 data-i18n="arch.title">极简单层宿主，加上三类一等逻辑资产</h2>
+          </div>
+          <p data-i18n="arch.lead">舍弃臃肿的多层认知循环与重型本地向量库，保留 L1 主控、并发子代理与双挂载插件体系，让确定性代码与 Agent 语义推理各司其职。</p>
+        </div>
+
+        <!-- 5-Layer Architecture Stack -->
+        <div class="arch-stack">
+          <div class="arch-layer">
+            <div class="arch-label is-accent">
+              <strong data-i18n="arch.l1Name">交互层</strong>
+              <small>React 19 · TypeScript · Vite</small>
+            </div>
+            <div class="arch-boxes">
+              <div class="arch-box is-highlight">
+                <strong data-i18n-html="arch.l1b1Title">三栏会话工作台 <code>/</code></strong>
+                <span data-i18n="arch.l1b1Desc">会话树管理、斜杠命令与可折叠思考流、实时 Token 计数器、右侧任务/资产速览与待确认收件箱。</span>
+              </div>
+              <div class="arch-box is-highlight">
+                <strong data-i18n-html="arch.l1b2Title">知识拓扑大屏 <code>#/atlas</code></strong>
+                <span data-i18n="arch.l1b2Desc">业务域导航、血缘 DAG 拓扑、字段检查器、原生 SQL 预览、对象版本历史与“就此提问”联动。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-connector">▼ HTTP / SSE Streaming Events · FastAPI (core/web_api.py) ▼</div>
+
+          <div class="arch-layer">
+            <div class="arch-label">
+              <strong data-i18n="arch.l2Name">宿主内核</strong>
+              <small>core/ + capability/</small>
+            </div>
+            <div class="arch-boxes">
+              <div class="arch-box">
+                <strong data-i18n-html="arch.l2b1Title">单层主控 L1 (<code>L0_5_1Manager</code>)</strong>
+                <span data-i18n="arch.l2b1Desc">负责用户对话、SOP 编排、工具调度与子代理报告审阅，全局上下文集中可见。</span>
+              </div>
+              <div class="arch-box">
+                <strong data-i18n-html="arch.l2b2Title">受管子代理 (<code>custom_subagent</code>)</strong>
+                <span data-i18n="arch.l2b2Desc">支持 sync / batch / async 三态并发，复用工具白名单与宿主任务池。</span>
+              </div>
+              <div class="arch-box">
+                <strong data-i18n="arch.l2b3Title">工程底座</strong>
+                <span data-i18n="arch.l2b3Desc">SQLite 会话树、Checkpoint 恢复、上下文 Compact 压缩、只读启动自检与结构化日志。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-connector" data-i18n="arch.connectorPlugin">▼ core/plugin_registry.py · 插件双挂载（同步挂载至主控与子代理，注入提示词与 API 路由） ▼</div>
+
+          <div class="arch-layer">
+            <div class="arch-label is-accent">
+              <strong data-i18n="arch.l3Name">核心业务模块</strong>
+              <small>plugins/</small>
+            </div>
+            <div class="arch-boxes">
+              <div class="arch-box is-highlight">
+                <strong data-i18n-html="arch.l3b1Title"><code>catalog_builder</code> 建库与追加</strong>
+                <span data-i18n-html="arch.l3b1Desc">离线解析、Schema 同构候选、业务关联与负载分片、增量追加，以及单阶段后处理 <code>catalog_finalize</code>。</span>
+              </div>
+              <div class="arch-box is-highlight">
+                <strong data-i18n-html="arch.l3b2Title"><code>db_kb</code> 查询与维护</strong>
+                <span data-i18n-html="arch.l3b2Desc"><code>db_kb_search</code>、<code>db_kb_get_lineage_context</code>、<code>db_kb_inspect_script</code>、<code>db_kb_history</code> 等 ~20 个受控工具。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-connector">▼ File-as-Truth + Shared In-Memory Projection ▼</div>
+
+          <div class="arch-layer">
+            <div class="arch-label">
+              <strong data-i18n="arch.l4Name">权威资产与投影</strong>
+              <small>KBWorkspace</small>
+            </div>
+            <div class="arch-boxes">
+              <div class="arch-box">
+                <strong data-i18n="arch.l4b1Title">磁盘权威真源</strong>
+                <span data-i18n-html="arch.l4b1Desc"><code>kb.yaml</code>、<code>graph/nodes|edges.yaml</code>、<code>texts/</code>、原生版本化 <code>scripts/</code> 与 SHA-256 来源快照。</span>
+              </div>
+              <div class="arch-box">
+                <strong data-i18n="arch.l4b2Title">三级同源投影</strong>
+                <span data-i18n="arch.l4b2Desc">Catalog 全局 → 业务域 → 具体资产；静态 Markdown 视图、Agent 工具与 Web 大屏共用同一份投影。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Column Asset Model -->
+        <div class="model-grid" style="margin-top: 32px;">
+          <div class="model-col">
+            <div class="model-col-tag" data-i18n="model.c1Tag">① 来源封装 · 证据底座</div>
+            <div class="model-item">
+              <strong>SourcePackage → Snapshot → Version</strong>
+              <p data-i18n="model.c1i1">基于 SHA-256 内容指纹标识版本，内容变更才生成新版本；路径仅作为出现位置记录。</p>
+            </div>
+            <div class="model-item">
+              <strong>EvidenceRef</strong>
+              <p data-i18n="model.c1i2">绑定精确来源版本与位置：SQL 行号、表格单元格、文档标题路径或 PDF 页码。</p>
+            </div>
+            <div class="model-item">
+              <strong data-i18n="model.c1i3Title">独立脚本验证状态</strong>
+              <p data-i18n="model.c1i3">每个版本独立标记未执行 / 静态检查 / 样例验证，升版不自动继承旧验证状态。</p>
+            </div>
+          </div>
+
+          <div class="model-col is-core">
+            <div class="model-col-tag" data-i18n="model.c2Tag">② 三类一等逻辑资产</div>
+            <div class="model-item">
+              <strong>DataObjectNode</strong>
+              <p data-i18n="model.c2i1">表、视图、例程与一等管道对象；内嵌字段字典与上下游角色，可跨多业务域共享而不复制。</p>
+            </div>
+            <div class="model-item">
+              <strong>ObjectRelationEdge</strong>
+              <p data-i18n-html="model.c2i2">区分有向加工 <code>lineage</code>（带字段映射）与 <code>association</code>（无依据时基数诚实写 <code>unknown</code>）。</p>
+            </div>
+            <div class="model-item">
+              <strong>TextAsset</strong>
+              <p data-i18n-html="model.c2i3">承载业务指标、规则、问题卡与长 SQL 脚本真源，以可核验 <code>claims</code> 与 <code>links</code> 挂载到图谱。</p>
+            </div>
+            <div class="schema-pills" title="4-block asset contract">
+              <span>meta</span><span>business</span><span>mounts</span><span>version_and_issues</span>
+            </div>
+          </div>
+
+          <div class="model-col">
+            <div class="model-col-tag" data-i18n="model.c3Tag">③ 自动派生与维护能力</div>
+            <div class="model-item">
+              <strong data-i18n="model.c3i1Title">逻辑实体归并</strong>
+              <p data-i18n="model.c3i1">经人工确认的同构 Schema 与时间批次变体归并为单一逻辑节点，接通跨库断开的血缘。</p>
+            </div>
+            <div class="model-item">
+              <strong data-i18n="model.c3i2Title">影响分析与开放清单</strong>
+              <p data-i18n="model.c3i2">新脚本替代旧版时自动反查受影响的节点、边与规则文本，并汇总全库未决问题。</p>
+            </div>
+            <div class="model-item">
+              <strong data-i18n="model.c3i3Title">对象级版本历史</strong>
+              <p data-i18n="model.c3i3">每次提交自动留痕，支持查看旧版与相邻差异；历史独立存储，故障时优雅降级。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WORKFLOW / BUILD PIPELINE ================= -->
+    <section class="section section-alt" id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="wf.eyebrow">05 / Build &amp; Append Pipeline</div>
+            <h2 data-i18n="wf.title">插件只给确定性能力，编排与判断归 L1 和人</h2>
+          </div>
+          <p data-i18n="wf.lead">每一步都是显式单次调用并落盘回执，可中断、可续跑、可审计。点击任意阶段查看该步职责与产物。</p>
+        </div>
+
+        <div class="pipeline-track" role="tablist" aria-label="Build workflow steps">
+          <button type="button" class="pipe-step role-code" role="tab" data-step="0" aria-selected="true">
+            <span class="pipe-step-num">01 · SCAN</span>
+            <strong data-i18n="wf.s0Title">解析与候选</strong>
+            <span data-i18n="wf.s0Short">原件快照、解析与 Schema 候选</span>
+          </button>
+          <button type="button" class="pipe-step role-human" role="tab" data-step="1" aria-selected="false">
+            <span class="pipe-step-num">02 · GATE</span>
+            <strong data-i18n="wf.s1Title">人工确认</strong>
+            <span data-i18n="wf.s1Short">确认同构/迁移关系并冻结</span>
+          </button>
+          <button type="button" class="pipe-step role-code" role="tab" data-step="2" aria-selected="false">
+            <span class="pipe-step-num">03 · PREPARE</span>
+            <strong data-i18n="wf.s2Title">分片派包</strong>
+            <span data-i18n="wf.s2Short">复用快照，按业务与负载聚类</span>
+          </button>
+          <button type="button" class="pipe-step role-agent" role="tab" data-step="3" aria-selected="false">
+            <span class="pipe-step-num">04 · DISPATCH</span>
+            <strong data-i18n="wf.s3Title">并发加工</strong>
+            <span data-i18n="wf.s3Short">子代理受控阅读与结构回传</span>
+          </button>
+          <button type="button" class="pipe-step role-agent" role="tab" data-step="4" aria-selected="false">
+            <span class="pipe-step-num">05 · REVIEW</span>
+            <strong data-i18n="wf.s4Title">校验与审阅</strong>
+            <span data-i18n="wf.s4Short">M3 契约校验 + L1 逐份把关</span>
+          </button>
+          <button type="button" class="pipe-step role-code" role="tab" data-step="5" aria-selected="false">
+            <span class="pipe-step-num">06 · FINALIZE</span>
+            <strong data-i18n="wf.s5Title">分步发布</strong>
+            <span data-i18n="wf.s5Short">装配、语义收敛、迁移与发布</span>
+          </button>
+          <button type="button" class="pipe-step role-human" role="tab" data-step="6" aria-selected="false">
+            <span class="pipe-step-num">07 · APPEND</span>
+            <strong data-i18n="wf.s6Title">加载与追加</strong>
+            <span data-i18n="wf.s6Short">冷加载大屏，按需局部增量</span>
+          </button>
+        </div>
+
+        <div class="pipe-detail" id="pipe-detail" aria-live="polite">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <div class="division-grid">
+          <div class="div-card">
+            <strong data-i18n="wf.div1Title">确定性程序负责</strong>
+            <p data-i18n="wf.div1Desc">对象身份、SHA-256 指纹、证据位置格式、写锁与发布事务。容错率低的底线交给代码严格把守。</p>
+          </div>
+          <div class="div-card is-agent">
+            <strong data-i18n="wf.div2Title">Agent 负责</strong>
+            <p data-i18n="wf.div2Desc">通读材料、归纳业务语义、识别潜在冲突、编排并发子代理，并在日常查询中按证据链路作答。</p>
+          </div>
+          <div class="div-card is-human">
+            <strong data-i18n="wf.div3Title">人负责</strong>
+            <p data-i18n="wf.div3Desc">Schema 等价/迁移裁定、口径冲突拍板与锁定内容批复。只在关键决策门介入，确认后持续生效。</p>
+          </div>
+        </div>
+
+        <div class="pipeline-cta-bar">
+          <div>
+            <strong data-i18n="wf.deepTitle">深入 Pipeline 架构详解：实体表 vs 逻辑表 · Pipeline 节点处理</strong>
+            <p data-i18n="wf.deepDesc">查看同构 Schema 与时间批次如何归并为逻辑表缝合断链，以及如何用一等 temp_pipeline 节点把 M×N 临时表迷宫折叠为清晰漏斗。</p>
+          </div>
+          <a class="btn btn-accent" href="./pipeline.html" data-i18n="wf.deepBtn">阅读 Pipeline 详解页 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCENARIOS ================= -->
+    <section class="section" id="scenarios">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="sc.eyebrow">06 / Real-World Scenarios</div>
+            <h2 data-i18n="sc.title">不同角色如何把知识地图用进日常工作</h2>
+          </div>
+          <p data-i18n="sc.lead">重加工只在建库与追加时做一次；日常在三栏对话工作台提问，在独立大屏看图、定位与追问。</p>
+        </div>
+
+        <div class="tab-pills" role="tablist" aria-label="Usage scenarios">
+          <button type="button" class="tab-pill" role="tab" id="sc-tab-0" aria-controls="sc-panel-0" aria-selected="true" data-i18n="sc.t0">新人接手</button>
+          <button type="button" class="tab-pill" role="tab" id="sc-tab-1" aria-controls="sc-panel-1" aria-selected="false" tabindex="-1" data-i18n="sc.t1">口径核对</button>
+          <button type="button" class="tab-pill" role="tab" id="sc-tab-2" aria-controls="sc-panel-2" aria-selected="false" tabindex="-1" data-i18n="sc.t2">脚本升版追加</button>
+          <button type="button" class="tab-pill" role="tab" id="sc-tab-3" aria-controls="sc-panel-3" aria-selected="false" tabindex="-1" data-i18n="sc.t3">从零建库</button>
+        </div>
+
+        <div class="scenario-panel" id="sc-panel-0" role="tabpanel" aria-labelledby="sc-tab-0">
+          <div class="prompt-bubble">
+            <span class="prompt-role" data-i18n="sc.p0Role">数据分析师 · 接手第一周</span>
+            <p class="prompt-quote" data-i18n="sc.p0Quote">“发运日报有哪些上游表？结果表 ops.daily_dispatch 是怎么加工出来的？”</p>
+            <span class="prompt-foot" data-i18n="sc.p0Foot">也可先在 #/atlas 知识大屏选中对象，再点击“就此提问”带上下文进入会话。</span>
+          </div>
+          <div class="scenario-steps">
+            <h3 data-i18n="sc.p0Heading">按业务域切入，快速建立全局图景</h3>
+            <ol>
+              <li data-i18n-html="sc.p0s1"><strong>看血缘排布：</strong>在 <code>dispatch</code> 业务域自左向右查看上游源表、参照维表与最终结果表。</li>
+              <li data-i18n-html="sc.p0s2"><strong>查字段与脚本：</strong>点开结果表即可查看字段含义、生成它的 <code>rebuild_daily</code> v1/v2 脚本。</li>
+              <li data-i18n-html="sc.p0s3"><strong>沿引用追问：</strong>对话回复中的每个引用均可跳回对应资产与原文行号。</li>
+              <li data-i18n-html="sc.p0s4"><strong>提前看清雷区：</strong>显式呈现未确认的时区与调度问题，避免把猜测当成事实。</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="scenario-panel" id="sc-panel-1" role="tabpanel" aria-labelledby="sc-tab-1" hidden>
+          <div class="prompt-bubble">
+            <span class="prompt-role" data-i18n="sc.p1Role">业务 / 指标负责人</span>
+            <p class="prompt-quote" data-i18n="sc.p1Quote">“发运量到底算不算已退回（RETURNED）的订单？交接说明和跑批脚本一致吗？”</p>
+            <span class="prompt-foot" data-i18n="sc.p1Foot">不再靠翻找历史聊天记录或人工口头回忆核对口径。</span>
+          </div>
+          <div class="scenario-steps">
+            <h3 data-i18n="sc.p1Heading">把“文档约定”和“代码实现”并排摆在桌面</h3>
+            <ol>
+              <li data-i18n-html="sc.p1s1"><strong>定位指标资产：</strong>进入 <code>dispatch_count</code> 文本资产，所有相关声明按证据条列。</li>
+              <li data-i18n-html="sc.p1s2"><strong>双源对照：</strong>交接说明第 6 行（SENT + RETURNED）与脚本第 13/16 行（仅 SENT）各自带出处并存。</li>
+              <li data-i18n-html="sc.p1s3"><strong>冲突挂载：</strong>自动挂起 <code>count_conflict</code> 问题卡并关联到受影响字段与血缘边。</li>
+              <li data-i18n-html="sc.p1s4"><strong>确认后锁定：</strong>业务拍板后写回知识并标为 <code>[人工确认|锁定]</code>，后续更新不覆写。</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="scenario-panel" id="sc-panel-2" role="tabpanel" aria-labelledby="sc-tab-2" hidden>
+          <div class="prompt-bubble">
+            <span class="prompt-role" data-i18n="sc.p2Role">数据研发 · 脚本迭代</span>
+            <p class="prompt-quote" data-i18n="sc.p2Quote">“把新版 rebuild_snapshot_v2.sql 追加进现有知识库，帮我看影响了哪些表和说明。”</p>
+            <span class="prompt-foot" data-i18n="sc.p2Foot">重复材料按 SHA-256 指纹识别后直接跳过，新版本精准进入增量流程。</span>
+          </div>
+          <div class="scenario-steps">
+            <h3 data-i18n="sc.p2Heading">局部增量追加，不推倒重跑整库</h3>
+            <ol>
+              <li data-i18n-html="sc.p2s1"><strong>指纹对齐：</strong>只解析本批新材料，自动对齐已有逻辑节点与物理别名。</li>
+              <li data-i18n-html="sc.p2s2"><strong>标出影响范围：</strong><code>v2</code> 替代 <code>v1</code> 并新增工作日历过滤后，自动标出受影响的结果表与跳变风险。</li>
+              <li data-i18n-html="sc.p2s3"><strong>提案审阅门禁：</strong>涉及已锁定结论的改动进入待审提案，经人核对差异指纹后发布。</li>
+              <li data-i18n-html="sc.p2s4"><strong>对象版本历史：</strong>随时查看对象修改记录、旧版内容及相邻版本 diff。</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="scenario-panel" id="sc-panel-3" role="tabpanel" aria-labelledby="sc-tab-3" hidden>
+          <div class="prompt-bubble">
+            <span class="prompt-role" data-i18n="sc.p3Role">项目负责人 · 接收交接包</span>
+            <p class="prompt-quote" data-i18n="sc.p3Quote">“基于这个目录的 SQL、DDL 和交接文档建一份领域知识库，梳理数据对象、加工链路与口径问题。”</p>
+            <span class="prompt-foot" data-i18n="sc.p3Foot">无需提前手工整理关系表，也不用开放任何生产数据库账号。</span>
+          </div>
+          <div class="scenario-steps">
+            <h3 data-i18n="sc.p3Heading">给出离线材料包，由 L1 主持建库闭环</h3>
+            <ol>
+              <li data-i18n-html="sc.p3s1"><strong>扫描与指纹留存：</strong>离线盘点文档/SQL/表格，生成只读原件快照。</li>
+              <li data-i18n-html="sc.p3s2"><strong>Schema 对齐确认：</strong>疑似同构或迁移的 Schema 先由人决定是否合并，不私自猜测。</li>
+              <li data-i18n-html="sc.p3s3"><strong>分片并发整理：</strong>按业务关联与工作量切分，L1 派发子代理并发加工并逐份审阅。</li>
+              <li data-i18n-html="sc.p3s4"><strong>交付即用：</strong>分步装配发布后通过 <code>db_kb_sync</code> 冷加载，立即可问、可看、可追查。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ROADMAP / TODO ================= -->
+    <section class="section section-alt" id="roadmap">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="rm.eyebrow">07 / Roadmap &amp; Engineering TODOs</div>
+            <h2 data-i18n="rm.title">核心底座已收口，演进聚焦算法专项与前端体验</h2>
+          </div>
+          <p data-i18n="rm.lead">当前主干功能已完成阶段收口，后续进入按真实使用反馈持续打磨的慢优化阶段；各专项边界独立，可分别验证、互不阻塞。</p>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="roadmap-card track-algo">
+            <div class="roadmap-top">
+              <span class="roadmap-badge">TODO 01 · ALGO</span>
+              <span class="roadmap-status" data-i18n="rm.stOngoing">持续优化</span>
+            </div>
+            <h3 data-i18n="rm.t1Title">算法专项 ①：分类与分片聚类（prepare）</h3>
+            <p data-i18n="rm.t1Desc">围绕结构血缘、语义提及、路径信号与负载估计，进一步提升大规模材料切分的稳定性与均衡度。</p>
+            <ul class="roadmap-list">
+              <li data-i18n="rm.t1i1">消除非核心源表在主责分片归属上受共现频率与字典序带偏的问题</li>
+              <li data-i18n="rm.t1i2">量化“小簇但高阅读负载”的分片切口，改善子代理并发长尾耗时</li>
+              <li data-i18n="rm.t1i3">校准目录路径权重，避免文档被目录结构误派到不相关业务簇</li>
+              <li data-i18n="rm.t1i4">围绕宏观逻辑图与一等管道重校准聚类评估指标，坚持固定输入单变量对照</li>
+            </ul>
+            <div class="roadmap-foot" data-i18n="rm.t1Foot">边界原则：算法演进保持可复现对照，日常增量追加不因此触发整库重切。</div>
+          </article>
+
+          <article class="roadmap-card track-post">
+            <div class="roadmap-top">
+              <span class="roadmap-badge">TODO 02 · ALGO</span>
+              <span class="roadmap-status" data-i18n="rm.stOngoing">持续优化</span>
+            </div>
+            <h3 data-i18n="rm.t2Title">算法专项 ②：Post-Shard 后处理与语义收敛</h3>
+            <p data-i18n="rm.t2Desc">聚焦跨片语义汇合、表格结构解析与非生成阶段耗时，在不牺牲证据严谨度的前提下提速降本。</p>
+            <ul class="roadmap-list">
+              <li data-i18n="rm.t2i1">将表格 / CSV 结构解析进一步规则化，保留同源关联并减少冗余模型调用</li>
+              <li data-i18n="rm.t2i2">建立“原文 → 提取 → 后处理 → 工具 → 答案”逐层归因，只在信息丢失的那一层修补</li>
+              <li data-i18n="rm.t2i3">优化后处理非生成阶段的重复读写与图重算开销，压缩整体装配与发布时长</li>
+              <li data-i18n="rm.t2i4">强化跨业务材料的泛化验证，关注最差轮次而非只看最优单次表现</li>
+            </ul>
+            <div class="roadmap-foot" data-i18n="rm.t2Foot">边界原则：产物保持轻量、可审计，所有收敛结论仍严格绑定来源证据。</div>
+          </article>
+
+          <article class="roadmap-card track-fe">
+            <div class="roadmap-top">
+              <span class="roadmap-badge">TODO 03 · FRONTEND</span>
+              <span class="roadmap-status" data-i18n="rm.stPlanned">分批迭代</span>
+            </div>
+            <h3 data-i18n="rm.t3Title">前端专项：工作台、大屏与审阅体验升级</h3>
+            <p data-i18n="rm.t3Desc">打通对话提问、拓扑浏览、人工审阅与对象历史之间的最后一公里，提升高频查阅与协作手感。</p>
+            <ul class="roadmap-list">
+              <li data-i18n="rm.t3i1">强化 #/atlas 大屏、审阅收件箱与主会话的双向联动（选择同步、上下文透传、修订回跳）</li>
+              <li data-i18n="rm.t3i2">区分用户手动编辑与 Agent 自主修订路径，提供各自清晰的确认门禁与批量处置</li>
+              <li data-i18n="rm.t3i3">升级证据交互：整组引用联动高亮、源码行窗口预览与一等管道内部步骤画布展开</li>
+              <li data-i18n="rm.t3i4">补齐质量/影响面叠加视图、任意历史版本对比、查询详略偏好与深链分享</li>
+            </ul>
+            <div class="roadmap-foot" data-i18n="rm.t3Foot">边界原则：前端不做业务语义猜测，源头缺失的知识始终交回建库与追加闭环。</div>
+          </article>
+
+          <article class="roadmap-card track-host">
+            <div class="roadmap-top">
+              <span class="roadmap-badge">TODO 04 · HOST</span>
+              <span class="roadmap-status" data-i18n="rm.stPlanned">架构储备</span>
+            </div>
+            <h3 data-i18n="rm.t4Title">宿主增强：提案指纹绑定与建库断点复用</h3>
+            <p data-i18n="rm.t4Desc">围绕长周期维护和跨重启协作，进一步加固审阅安全性与建库中间成果的可复用性。</p>
+            <ul class="roadmap-list">
+              <li data-i18n="rm.t4i1">为锁定提案赋予跨进程重启唯一标识，提交批准/驳回时强制核验已审阅的差异指纹</li>
+              <li data-i18n="rm.t4i2">建库工作区自动登记各阶段成果的输入版本与校验和，中断后按步骤精准续跑</li>
+              <li data-i18n="rm.t4i3">单分片修订时自动标出需重算的下游装配成果，避免整库重复加工</li>
+              <li data-i18n="rm.t4i4">持续精简主控提示词与工具探测往返，降低日常检索与建库编排的冗余轮次</li>
+            </ul>
+            <div class="roadmap-foot" data-i18n="rm.t4Foot">边界原则：严守单层 L1 + 受管子代理与双挂载插件红线，不引入额外重型中间件。</div>
+          </article>
+        </div>
+
+        <p class="roadmap-disclaimer" data-i18n="rm.disclaimer">注：以上路线代表工程演进方向与待验证专项，按真实反馈分小批推进，不构成固定交付日期承诺。</p>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="faq.eyebrow">08 / Frequently Asked Questions</div>
+            <h2 data-i18n="faq.title">常见 QA：关于定位、安全与工程边界</h2>
+          </div>
+          <p data-i18n="faq.lead">整理了在团队评审和对外交流中最常被追问的 7 个问题，直面架构取舍与能力边界。</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary data-i18n="faq.q1">这和直接把 SQL、交接文档丢进大模型聊天框提问有什么本质区别？</summary>
+            <div class="faq-answer" data-i18n-html="faq.a1">
+              聊天框适合一次性的临时提问，但每次换人、换会话都要重新上传并让模型从头通读，既慢又容易在缺信息时“顺嘴猜默认口径”。DB-KB Agent 把昂贵的通读与交叉核对前置成一次结构化建库，沉淀为带 <strong>SHA-256 指纹与行号出处</strong> 的共享资产；日常查血缘、看字段、溯源秒开，且整个团队读的是同一份持续演进的活地图。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q2">系统会连接生产数据库，或者自动执行我提供的 SQL 脚本吗？</summary>
+            <div class="faq-answer" data-i18n-html="faq.a2">
+              <strong>不会。</strong>系统采用彻底的离线只读模式，不要求任何生产库账号或网络连通性。收录的 SQL 仅做静态结构解析与语义阅读，默认统一标注为 <code>unexecuted</code>；如果你在有权限的环境运行了探查脚本，可将脱敏后的导出结果作为新材料半离线回流，系统会将其记录为带时间窗口的观察证据，而不会自动覆写业务结论。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q3">如果材料里漏写了关键信息（如时区），或者文档和 SQL 写法互相矛盾怎么办？</summary>
+            <div class="faq-answer" data-i18n-html="faq.a3">
+              这正是四态溯源的价值所在：遇到缺证信息会显式标为 <code>[待确认 #QID]</code> 并保留未知，绝不帮业务脑补默认值；遇到文档与代码冲突（如样例中的 <code>SENT</code> vs <code>RETURNED</code>），会并排保留双方的原文行号证据并自动生成开放问题卡挂载到受影响字段与血缘边，等业务负责人拍板后再由人确认锁定。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q4">业务脚本升版后需要推倒重跑整库吗？会不会覆盖已经人工确认的结论？</summary>
+            <div class="faq-answer" data-i18n-html="faq.a4">
+              不需要重跑整库。使用增量追加模式（<code>mode="append"</code>）时，系统会先按 SHA-256 指纹跳过未变化的文件，只解析本批新材料并与已有逻辑对象对齐，列出受影响的节点、边与说明。任何标为 <code>[人工确认 | 锁定]</code> 的结论都受写锁保护——若新材料触及锁定内容，只会生成独立提案进入“待我处理”，经人核对差异指纹后才提交，并自动写入对象级版本历史。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q5">数仓里同构 Schema、按月分表和临时表特别多，建出来的血缘图不会变成一团乱麻吗？</summary>
+            <div class="faq-answer" data-i18n-html="faq.a5">
+              不会，项目用两项核心机制专门解决图谱膨胀：第一，底层资产采用<strong>逻辑实体</strong>而非物理表，经人工确认的同构 Schema 与时间批次变体会合并为单一逻辑节点并自动缝合跨库断链；第二，多张内部临时表串起的批处理链会折叠为<strong>一等 <code>temp_pipeline</code> 节点</strong>，把 M×N 压缩边收敛为 M→1→N 宏观漏斗，内部步骤按需分页展开。详细图示见 <a href="./pipeline.html">Pipeline 架构详解页 →</a>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q6">为什么没有引入重型本地向量数据库？检索和问答效果如何保障？</summary>
+            <div class="faq-answer" data-i18n-html="faq.a6">
+              数据库知识问答高度依赖精确表名、字段名、血缘拓扑与行号出处，传统纯向量分块容易割裂 SQL 上下文并引入漂移。DB-KB Agent 采用<strong>磁盘权威文件 + 共享内存工作区（<code>KBWorkspace</code>）+ 三层渐进披露</strong>，配合 <code>db_kb_search</code>、<code>db_kb_get_lineage_context</code>、<code>db_kb_inspect_script</code> 三个高阶查询工具按需精读原文，既免除了部署重型向量库的运维负担，又保证了确定性检索与精确引用。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q7">支持哪些材料格式与大模型？私有数据怎么保证不外泄到 Git 仓库？</summary>
+            <div class="faq-answer" data-i18n-html="faq.a7">
+              支持常见的 SQL / DDL、维护与探查脚本、Markdown / Word / PDF 说明文档以及表格材料。模型接入完全通过本地 <code>config.yaml</code> 与 <code>.env</code> 配置，日常问答与重型建库（<code>catalog_generation_llm</code>）解耦，可按需选择兼容的大模型供应方。所有原材料、运行产物（<code>runs/</code>）、知识库数据（<code>data/</code>）与日志均留在本地且默认不纳入版本控制。
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= QUICK START ================= -->
+    <section class="section section-alt" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="qs.eyebrow">09 / Quick Start</div>
+            <h2 data-i18n="qs.title">几条命令，在本地跑起工作台与合成 Demo</h2>
+          </div>
+          <p data-i18n="qs.lead">需要 Python 3.11+（已在 Windows / Python 3.13 验证）。运行已构建的前端工作台不需要安装 Node.js；离线回归测试默认断网、零真实 LLM 调用。</p>
+        </div>
+
+        <div class="qs-grid">
+          <div class="terminal-card">
+            <div class="term-head">
+              <div class="term-tabs" role="tablist" aria-label="Quick start commands">
+                <button type="button" class="term-tab" role="tab" data-term="install" aria-selected="true" data-i18n="qs.tab1">安装与自检</button>
+                <button type="button" class="term-tab" role="tab" data-term="web" aria-selected="false" data-i18n="qs.tab2">启动工作台</button>
+                <button type="button" class="term-tab" role="tab" data-term="test" aria-selected="false" data-i18n="qs.tab3">离线测试</button>
+                <button type="button" class="term-tab" role="tab" data-term="demo" aria-selected="false" data-i18n="qs.tab4">校验合成 Demo</button>
+              </div>
+              <button type="button" class="copy-btn" id="copy-cmd-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="copy-cmd-label" data-i18n="qs.copy">复制命令</span>
+              </button>
+            </div>
+            <pre class="term-body" id="term-body"></pre>
+          </div>
+
+          <div class="qs-side">
+            <div class="qs-info-card">
+              <h3 data-i18n="qs.box1Title">配置与模型分离</h3>
+              <p data-i18n-html="qs.box1Desc">复制 <code>config.example.yaml</code> 与 <code>.env.example</code> 后填入模型凭据即可；建库任务使用独立的 <code>catalog_generation_llm</code> 命名角色，与日常问答解耦。</p>
+            </div>
+            <div class="qs-info-card">
+              <h3 data-i18n="qs.box2Title">内置离线合成 Demo 与前端产物</h3>
+              <ul>
+                <li data-i18n-html="qs.box2i1"><code>docs/examples/material_driven_kb_v2/</code>：v0.2 仓库发运日报三类资产与冲突/版本演进 Demo。</li>
+                <li data-i18n-html="qs.box2i2"><code>web/static/</code>：已构建好的 React 19 前端产物，FastAPI 直接托管，开箱即用。</li>
+              </ul>
+            </div>
+            <div class="qs-info-card">
+              <h3 data-i18n="qs.box3Title">清晰的数据与隐私边界</h3>
+              <p data-i18n-html="qs.box3Desc"><code>runs/</code>、<code>data/</code>、日志与本地配置文件均留在本地工作机，不纳入 Git；所有脚本仅静态阅读分析，默认永不连接生产库执行。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-copy">
+        <strong>DB-KB Agent</strong> · <span data-i18n="footer.tagline">让数据知识从一次性交接，走向持续可用。</span>
+      </div>
+      <div class="footer-links">
+        <a href="#why" data-i18n="nav.why">核心价值</a>
+        <a href="#demo" data-i18n="nav.demo">交互演示</a>
+        <a href="./pipeline.html" data-i18n="nav.workflow">建库流水线</a>
+        <a href="#roadmap" data-i18n="nav.roadmap">演进计划</a>
+        <a href="#faq" data-i18n="nav.faq">常见 QA</a>
+        <a href="#quickstart" data-i18n="nav.quickstart">快速开始</a>
+        <a id="footer-repo-link" href="#quickstart" data-i18n="footer.repo">GitHub 仓库</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+catalog_id: demo_settlement_v2
+kb_id: demo_settlement_v2
+format_version: "0.2"
+title: 仓储计费与月度对账合成 Catalog
+description: 用于多 Catalog 发现与切换验证、结算域结构演示的纯拟造合成知识资产。
+domains:
+  billing:
+    name: 计费核算
+    description: 仓储计费事件、阶梯费率与月度账单计算。
+  audit:
+    name: 对账稽核
+    description: 月度账单与阶梯费率审计稽核。

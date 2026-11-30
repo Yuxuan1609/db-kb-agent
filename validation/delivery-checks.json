@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "source_commit": "175276303d76d3abed416068d6707c68b366084b",
+  "source_worktree_clean": true,
+  "source_files_preserved": true,
+  "source_mapped_files": 451,
+  "allowed_demo_derived_changes": [
+    "demos/settlement/catalog/INDEX.md",
+    "demos/settlement/catalog/checks/acceptance.md",
+    "demos/settlement/catalog/checks/report.md",
+    "demos/settlement/catalog/views/domains/audit.md",
+    "demos/settlement/catalog/views/domains/billing.md",
+    "demos/settlement/catalog/views/issues.md",
+    "demos/settlement/catalog/views/objects/node_monthly_invoice.md",
+    "demos/settlement/catalog/views/objects/node_rate_card.md",
+    "demos/settlement/catalog/views/objects/node_storage_event.md"
+  ],
+  "demo_manifests": [
+    "demos/dispatch/catalog/kb.yaml",
+    "demos/settlement/catalog/kb.yaml"
+  ],
+  "credential_scan": "no configured secret literals found",
+  "frontend_rebuild_matches_committed_static": true,
+  "fresh_environment_host_start": "passed; settlement ready; root HTTP 200; process stopped",
+  "llm_calls": 0,
+  "sql_executions": 0
+}

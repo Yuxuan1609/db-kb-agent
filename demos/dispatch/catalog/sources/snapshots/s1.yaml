@@ -1,0 +1,38 @@
+snapshot_id: snap_demo_2026_10_24
+package_id: pkg_dispatch_demo
+captured_at: "2026-10-24"
+versions:
+  - source_version_id: src_handover
+    sha256: 39352392989f6cc42ac07a80b9473491a4bef8e58f4e3f57ef05c82f9b61aead
+    availability: original
+    media_type: text/markdown
+  - source_version_id: src_schema
+    sha256: 36a02e7dc7957d5a87631f61ba3f652c30fc0e27c0ecdf835a178a5bbda642a1
+    availability: original
+    media_type: text/plain
+  - source_version_id: src_rebuild_v1
+    sha256: 741bd373234a75fa74d79a8d3ec6602fb6da4bd061386914176be213ec62c77c
+    availability: original
+    media_type: text/plain
+  - source_version_id: src_probe_v1
+    sha256: a3150e9c5b96b2a5474df7447ba8e0ff7671167fa16bd1ce187e08dd3e6a222c
+    availability: original
+    media_type: text/plain
+items:
+  - source_item_id: item_handover
+    source_version_id: src_handover
+    occurrences:
+      - path: materials/handover.md
+      - path: materials/copies/handover.md
+  - source_item_id: item_schema
+    source_version_id: src_schema
+    occurrences:
+      - path: materials/schema.sql
+  - source_item_id: item_rebuild_v1
+    source_version_id: src_rebuild_v1
+    occurrences:
+      - path: materials/rebuild_snapshot_v1.sql
+  - source_item_id: item_probe_v1
+    source_version_id: src_probe_v1
+    occurrences:
+      - path: materials/probe_status.sql

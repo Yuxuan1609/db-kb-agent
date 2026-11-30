@@ -1,0 +1,108 @@
+import {test,expect} from '@playwright/test';
+import path from 'node:path';
+const out=path.resolve(process.cwd(),'../../runs/frontend_v1');
+test('real Catalog navigation, budget, hidden focus, inspector and spaces',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('./#/atlas');
+ await expect(page.locator('.atlas-domain-card').first()).toBeVisible();
+ const overview=await (await page.request.get('/api/plugins/db_kb/view/catalog')).json();
+ await expect(page.locator('.atlas-domain-card')).toHaveCount(overview.domains.length);
+ await page.screenshot({path:path.join(out,'atlas-overview.png'),fullPage:true});
+ const biggest=[...overview.domains].sort((a,b)=>(b.counts.tables+b.counts.pipelines)-(a.counts.tables+a.counts.pipelines))[0];
+ const graph=await(await page.request.get('/api/plugins/db_kb/view/graph?domain='+encodeURIComponent(biggest.domain_id))).json();
+ await page.locator('.atlas-domain-card').filter({hasText:biggest.title}).click();
+ await expect(page.getByText(`显示 ${graph.budget.display_count} / ${graph.budget.in_scope_total}`,{exact:true})).toBeVisible();
+ await expect(page.locator('.atlas-node')).toHaveCount(graph.budget.display_count);
+ expect(await page.locator('.atlas-node').count()).toBeLessThanOrEqual(100);
+ await page.screenshot({path:path.join(out,'atlas-largest-domain.png'),fullPage:true});
+ const atlasLocation=page.url();
+ await page.getByRole('link',{name:/返回对话工作台/}).click();
+ await expect(page.locator('#workspace')).toBeVisible();
+ await page.getByRole('link',{name:/独立大屏/}).click();
+ await expect(page).toHaveURL(atlasLocation);
+ await expect(page.getByText(`显示 ${graph.budget.display_count} / ${graph.budget.in_scope_total}`,{exact:true})).toBeVisible();
+ const hidden=graph.nodes.find((n:any)=>n.display.state==='hidden');
+ if(hidden){
+  await page.getByRole('textbox',{name:'搜索知识资产'}).fill(hidden.node_id);
+  await page.locator('.atlas-search-results>div').first().locator('button').first().click();
+  await expect(page.getByRole('complementary',{name:'资产检查器'})).toBeVisible();
+  const response=page.waitForResponse(r=>r.url().includes('/view/graph?')&&r.url().includes('focus_node_ids')&&r.status()===200);
+  await page.getByRole('button',{name:'在图中显示',exact:true}).click();
+  const focused=await(await response).json();expect(focused.nodes.find((n:any)=>n.node_id===hidden.node_id).display.state).toBe('shown');
+  await page.getByRole('button',{name:'就此提问',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'让 Agent 帮你理解'})).toBeVisible();
+  expect(await page.getByRole('dialog').locator('textarea').inputValue()).toContain(hidden.node_id);
+  await page.screenshot({path:path.join(out,'asset-question-preview.png'),fullPage:true});
+  await page.getByRole('button',{name:'关闭发问'}).click();
+  await page.getByRole('button',{name:'关闭资产检查器'}).click();
+ }
+ await page.getByRole('link',{name:/返回对话工作台/}).click();
+ await expect(page.locator('#workspace')).toBeVisible();
+ // This browser has no bound session; session usage appears after creation/selection.
+ await expect(page.locator('#token-meter')).toHaveCount(0);
+ await expect(page.locator('#fold-process-btn')).toBeVisible();
+ await page.locator('#workspace-toggle').click();
+ await expect(page.locator('#work-panel')).toBeVisible();
+ await page.locator('#work-panel').getByRole('tab',{name:'知识资产'}).click();
+ await page.screenshot({path:path.join(out,'assets-panel.png'),fullPage:true});
+ await page.locator('#work-panel').getByRole('tab',{name:'任务'}).click();
+ await expect(page.locator('#work-panel')).toBeVisible();
+ await page.screenshot({path:path.join(out,'operations.png'),fullPage:true});
+ await page.getByRole('button',{name:'关闭工作面板',exact:true}).click();
+ await expect(page.locator('#workspace')).toBeVisible();
+ await page.screenshot({path:path.join(out,'chat.png'),fullPage:true});
+ expect(errors).toEqual([]);
+});
+test('global Catalog switch requires a deliberate confirmation',async({page})=>{
+ await page.goto('./#/atlas');await expect(page.locator('.atlas-domain-card').first()).toBeVisible();
+ const select=page.getByLabel('当前知识目录',{exact:true});const choices=await select.locator('option').evaluateAll(options=>options.map(o=>({value:(o as HTMLOptionElement).value,disabled:(o as HTMLOptionElement).disabled})));
+ const current=await select.inputValue(),other=choices.find(c=>!c.disabled&&c.value&&c.value!==current);
+ if(!other){test.skip(true,'Only one Catalog is available');return;}
+ let switches=0;await page.route('**/api/plugins/db_kb/sync',route=>{switches++;return route.abort();});
+ await select.selectOption(other.value);await expect(page.getByRole('dialog',{name:'切换知识目录'})).toBeVisible();expect(switches).toBe(0);
+ await page.getByRole('button',{name:'取消',exact:true}).click();expect(await select.inputValue()).toBe(current);expect(switches).toBe(0);
+});
+test('global map preserves its viewport, filters, density and selection across spaces',async({page})=>{
+ await page.goto('./#/atlas');await page.getByRole('button',{name:'浏览全局图',exact:true}).click();
+ await expect(page.locator('.atlas-node')).toHaveCount(100);
+ await page.getByLabel('地图信息密度').selectOption('detail');await page.getByTitle('放大',{exact:true}).click();
+ await page.getByRole('button',{name:'筛选',exact:true}).click();await page.getByLabel('血缘',{exact:true}).uncheck();
+ const firstTitle=await page.locator('.atlas-node strong').first().innerText();
+ await page.getByRole('textbox',{name:'搜索知识资产'}).fill(firstTitle);
+ await page.locator('.atlas-search-results').getByTitle('加入选择托盘',{exact:true}).first().click();
+ await page.getByRole('button',{name:'清空搜索',exact:true}).click();
+ const viewport=await page.locator('.atlas-canvas svg>g').first().getAttribute('transform');
+ await page.getByRole('link',{name:/返回对话工作台/}).click();await expect(page.locator('#workspace')).toBeVisible();
+ await page.getByRole('link',{name:/独立大屏/}).click();
+ await expect(page.locator('.atlas-node')).toHaveCount(100);
+ await expect(page.getByLabel('地图信息密度')).toHaveValue('detail');
+ expect(await page.locator('.atlas-canvas svg>g').first().getAttribute('transform')).toBe(viewport);
+ await expect(page.getByRole('button',{name:'筛选',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByLabel('血缘',{exact:true})).not.toBeChecked();
+ await expect(page.locator('.selection-tray')).toContainText('已选择 1');
+});
+test('mobile navigation and dark theme remain readable without page overflow',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('./#/atlas');
+ await expect(page.locator('.atlas-domain-card').first()).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:path.join(out,'mobile-overview.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});await page.getByRole('button',{name:'深色模式'}).click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ const headingContrast=await page.locator('.atlas-heading h1').evaluate(element=>{
+  const rgb=(value:string)=>value.match(/[\d.]+/g)!.slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+  const luminance=(value:string)=>{const c=rgb(value);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
+  const fore=luminance(getComputedStyle(element).color),back=luminance(getComputedStyle(document.documentElement).backgroundColor);
+  return (Math.max(fore,back)+.05)/(Math.min(fore,back)+.05);
+ });
+ expect(headingContrast).toBeGreaterThanOrEqual(4.5);
+ await page.screenshot({path:path.join(out,'dark-overview.png'),fullPage:true});
+ await page.getByRole('link',{name:/返回对话工作台/}).click();
+ await expect(page.locator('#workspace')).toBeVisible();
+ await page.screenshot({path:path.join(out,'dark-chat.png'),fullPage:true});
+ await page.locator('#workspace-toggle').click();
+ await expect(page.locator('#work-panel')).toBeVisible();
+ await page.locator('#work-panel').getByRole('tab',{name:'诊断'}).click();
+ await page.screenshot({path:path.join(out,'dark-diagnostics.png'),fullPage:true});
+ await page.locator('#work-panel').getByRole('tab',{name:'任务'}).click();
+ await page.screenshot({path:path.join(out,'dark-ops.png'),fullPage:true});
+});

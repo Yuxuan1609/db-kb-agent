@@ -1,0 +1,5 @@
+export const KB = '/api/plugins/db_kb';
+export class ApiError extends Error { constructor(public status:number, public payload:any) {super(typeof payload?.detail==='string'?payload.detail:payload?.detail?.error || payload?.error || `请求失败 (${status})`);} }
+export function qs(params:Record<string,any>={}) {const query=new URLSearchParams();Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='') (Array.isArray(v)?v:[v]).forEach(x=>query.append(k,String(x)));});return query.toString();}
+export function json(body:unknown,method='POST'):RequestInit {return {method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};}
+export async function request<T=any>(path:string,init?:RequestInit):Promise<T> {const response=await fetch(path,init);const value=await response.json().catch(()=>({detail:response.statusText}));if(!response.ok){if(response.status===409&&value?.detail?.error_code==='stale_catalog')window.dispatchEvent(new Event('catalog-stale'));throw new ApiError(response.status,value);}return value;}

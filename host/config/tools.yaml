@@ -1,0 +1,75 @@
+default_timeout: 300
+tools:
+  catalog_builder:
+    timeout: 2400
+    allowlist: [l1]
+  catalog_finalize:
+    timeout: 2400
+    allowlist: [l1]
+  clock:
+    timeout: 10
+    allowlist: [l1]
+  timed_sleep:
+    timeout: 300
+    allowlist: [l1]
+  ask_user:
+    allowlist: [l1]
+    timeout: 300  # Web session config overrides; hidden outside enabled Web tasks.
+  terminal:
+    timeout: 300
+    allowlist: [l1]
+    fallback:
+      max_retries: 2
+      degrade:
+      - tool: read_file
+        hint: 终端不可用时可尝试 read_file 读取目标文件
+      - tool: grep
+        hint: 终端不可用时可尝试 grep 搜索文件内容
+  web_fetch:
+    timeout: 30
+    allowlist: [l1]
+  read_file:
+    timeout: 10
+    allowlist: [l1]
+    fallback:
+      max_retries: 1
+      degrade: []
+  grep:
+    timeout: 10
+    allowlist: [l1]
+    fallback:
+      max_retries: 1
+      degrade: []
+  edit:
+    timeout: 10
+    allowlist: [l1]
+    fallback:
+      max_retries: 1
+      degrade: []
+  write_file:
+    timeout: 10
+    allowlist: [l1]
+  check_task:
+    timeout: 5
+    allowlist: [l1]
+    fallback:
+      max_retries: 0
+      degrade: []
+  collect_tasks:
+    timeout: 10
+    allowlist: [l1]
+    fallback:
+      max_retries: 0
+      degrade: []
+  sysinfo:
+    timeout: 10
+    allowlist: [l1]
+    fallback:
+      max_retries: 0
+      degrade: []
+  custom_subagent:
+    timeout: 2400
+    allowlist: [l1]
+    fallback:
+      max_retries: 0
+      degrade: []

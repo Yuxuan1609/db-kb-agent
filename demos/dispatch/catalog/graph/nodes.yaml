@@ -1,0 +1,154 @@
+nodes:
+  - node_id: node_shipment
+    title: 发运单明细表
+    basis: direct
+    business_definition: 记录仓库发运作业明细流水，每条记录对应一张发运单，覆盖待发运、已发运、已退回及已取消全生命周期状态。
+    effect_outlook:
+      text: 作为日报重算链路的唯一事实源表，其 status 过滤口径与 shipped_at 时区转换直接决定下游日报发运量统计准确性。
+      basis: inferred
+    position:
+      stage: upstream
+      basis: direct
+      note: 作为重算脚本的源表读取，无上游写入脚本。
+    object:
+      type: table
+      environment: demo
+      database: ops
+      catalog: ops
+      schema: ops
+      name: shipment
+      fully_qualified_name: ops.shipment
+    domain_ids: [dispatch, warehouse]
+    fields:
+      - field_id: shipment_id
+        name: shipment_id
+        data_type: BIGINT
+        nullable: false
+        role: primary_key
+        basis: verified
+        usage_note: 发运单全局唯一主键，明细去重与单据粒度聚合基准。
+      - field_id: warehouse_id
+        name: warehouse_id
+        data_type: VARCHAR(32)
+        nullable: false
+        role: dimension_key
+        basis: direct
+        usage_note: 逻辑外键关联 ops.warehouse_calendar.warehouse_id，常规按仓汇总分组维。
+      - field_id: shipped_at
+        name: shipped_at
+        data_type: TIMESTAMP
+        nullable: true
+        timezone: unknown
+        basis: pending
+        usage_note: 常规按日截断统计发运日期，待发运/已取消状态下可能为空，加工时需过滤非空值。
+      - field_id: status
+        name: status
+        data_type: VARCHAR(20)
+        nullable: false
+        basis: conflict
+        comment: "PENDING=待发运; SENT=已发运; RETURNED=已退回; CANCELLED=已取消"
+        usage_note: 常规有效发运过滤条件字段；短 SQL 过滤由大模型按确认口径动态生成，长 SQL 逻辑真源见 rebuild_daily。
+        semantic_gap: 业务口径与脚本统计口径存在冲突，见 count_conflict。
+    evidence:
+      - source_version_id: src_schema
+        locator:
+          lines: [2, 8]
+    extensions:
+      synthetic_demo:
+        note: 虚构对象，仅用于结构演示。
+  - node_id: node_warehouse_calendar
+    title: 仓库工作日历表
+    basis: inferred
+    business_definition: 维护各仓库自然日维度的营业与工作日标记，供发运日报与履约时效加工过滤非工作日使用。
+    effect_outlook:
+      text: 仅在 v2 重算脚本中参与 INNER JOIN 过滤，若某仓库缺失日历配置将导致对应日期发运数据在日报中被静默剔除。
+      basis: inferred
+    position:
+      stage: reference
+      basis: inferred
+      note: DDL 与 v2 脚本关联使用，由表名与工作日字段推断为日历维表。
+    object:
+      type: table
+      environment: demo
+      database: ops
+      catalog: ops
+      schema: ops
+      name: warehouse_calendar
+      fully_qualified_name: ops.warehouse_calendar
+    domain_ids: [dispatch]
+    fields:
+      - field_id: calendar_day
+        name: calendar_day
+        data_type: DATE
+        nullable: false
+        role: primary_key
+        basis: direct
+        usage_note: 自然日主键之一，常与发运单 shipped_at 日期截断结果做等值关联。
+      - field_id: warehouse_id
+        name: warehouse_id
+        data_type: VARCHAR(32)
+        nullable: false
+        role: primary_key
+        basis: direct
+        usage_note: 仓库编码联合主键，与业务事实表 warehouse_id 关联。
+      - field_id: is_workday
+        name: is_workday
+        data_type: BOOLEAN
+        nullable: false
+        basis: inferred
+        usage_note: 工作日过滤标识，v2 日报重算常规条件要求仅保留工作日记录。
+    evidence:
+      - source_version_id: src_schema
+        locator:
+          lines: [10, 15]
+    extensions:
+      synthetic_demo:
+        note: 虚构日历对象，仅用于结构演示。
+  - node_id: node_daily_dispatch
+    title: 仓库发运日报结果表
+    basis: verified
+    business_definition: 按统计日期与仓库维度汇总的发运单量日报结果表，支撑仓储运营日常监控看板。
+    effect_outlook:
+      text: 直接面向管理看板展示；受上游 rebuild_daily v1/v2 脚本切换影响，历史重算前后发运量存在口径跳变风险。
+      basis: verified
+    position:
+      stage: result
+      basis: verified
+      note: 重算脚本最终汇总写入的日报目标结果表。
+    object:
+      type: table
+      environment: demo
+      database: ops
+      catalog: ops
+      schema: ops
+      name: daily_dispatch
+      fully_qualified_name: ops.daily_dispatch
+    domain_ids: [dispatch]
+    fields:
+      - field_id: snapshot_day
+        name: snapshot_day
+        data_type: DATE
+        nullable: false
+        role: primary_key
+        basis: direct
+        usage_note: 日报统计日期分区键，常规查询需指定日期范围。
+      - field_id: warehouse_id
+        name: warehouse_id
+        data_type: VARCHAR(32)
+        nullable: false
+        role: primary_key
+        basis: direct
+      - field_id: dispatch_count
+        name: dispatch_count
+        data_type: BIGINT
+        nullable: false
+        role: metric
+        basis: conflict
+        usage_note: 核心产出指标（当日有效发运单数），具体包含/剔除状态取决于最终裁定的业务口径。
+    evidence:
+      - source_version_id: src_schema
+        locator:
+          lines: [17, 22]
+    extensions:
+      synthetic_demo:
+        note: 虚构结果表，仅用于结构演示。

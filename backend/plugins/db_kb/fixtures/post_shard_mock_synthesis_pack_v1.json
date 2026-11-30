@@ -1,0 +1,276 @@
+{
+  "schema_version": "post_shard_synthesis_pack/v1",
+  "pack_kind": "mock_seed",
+  "macro_domains": [
+    {
+      "domain_id": "dom_dispatch",
+      "title": "Warehouse Dispatch",
+      "summary": "Daily shipment aggregation, calendar filtering, and dispatch KPI definitions.",
+      "shard_ids": [
+        "shard_01"
+      ],
+      "preferred_entry_nodes": [
+        "node_dom_dispatch_summary"
+      ]
+    },
+    {
+      "domain_id": "dom_settlement",
+      "title": "Warehouse Settlement",
+      "summary": "Storage fee schedules, free-rent windows, and monthly billing reconciliation.",
+      "shard_ids": [
+        "shard_02"
+      ],
+      "preferred_entry_nodes": [
+        "node_dom_settlement_summary"
+      ]
+    },
+    {
+      "domain_id": "dom_inventory",
+      "title": "Inventory Ledger",
+      "summary": "Inbound receipts, stock snapshots, and bin-level balance movements.",
+      "shard_ids": [
+        "shard_03"
+      ],
+      "preferred_entry_nodes": [
+        "node_dom_inventory_summary"
+      ]
+    },
+    {
+      "domain_id": "dom_fulfillment",
+      "title": "Order Fulfillment",
+      "summary": "Picking, packing, carrier handoff, and SLA monitoring tables.",
+      "shard_ids": [
+        "shard_04"
+      ],
+      "preferred_entry_nodes": [
+        "node_dom_fulfillment_summary"
+      ]
+    },
+    {
+      "domain_id": "dom_billing",
+      "title": "Billing & Invoicing",
+      "summary": "Invoice line compilation, adjustments, and receivable status feeds.",
+      "shard_ids": [
+        "shard_05"
+      ],
+      "preferred_entry_nodes": [
+        "node_dom_billing_summary"
+      ]
+    },
+    {
+      "domain_id": "dom_catalog",
+      "title": "Product & SKU Master",
+      "summary": "SKU attributes, dimensions, packaging hierarchies, and supplier links.",
+      "shard_ids": [
+        "shard_06"
+      ],
+      "preferred_entry_nodes": [
+        "node_dom_catalog_summary"
+      ]
+    },
+    {
+      "domain_id": "dom_audit",
+      "title": "Data Quality & Audit",
+      "summary": "Reconciliation checks, completeness monitors, and exception logs.",
+      "shard_ids": [
+        "shard_07"
+      ],
+      "preferred_entry_nodes": [
+        "node_dom_audit_summary"
+      ]
+    },
+    {
+      "domain_id": "dom_reporting",
+      "title": "Executive Reporting",
+      "summary": "Cross-domain KPI marts and periodic management snapshots.",
+      "shard_ids": [
+        "shard_08"
+      ],
+      "preferred_entry_nodes": [
+        "node_dom_reporting_summary"
+      ]
+    }
+  ],
+  "deferred_text_updates": {
+    "text_synthetic_01": {
+      "title": "Synthetic Domain Note #01",
+      "domain_ids": [
+        "dom_dispatch"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #01."
+    },
+    "text_synthetic_02": {
+      "title": "Synthetic Domain Note #02",
+      "domain_ids": [
+        "dom_settlement"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #02."
+    },
+    "text_synthetic_03": {
+      "title": "Synthetic Domain Note #03",
+      "domain_ids": [
+        "dom_inventory"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #03."
+    },
+    "text_synthetic_04": {
+      "title": "Synthetic Domain Note #04",
+      "domain_ids": [
+        "dom_fulfillment"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #04."
+    },
+    "text_synthetic_05": {
+      "title": "Synthetic Domain Note #05",
+      "domain_ids": [
+        "dom_billing"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #05."
+    },
+    "text_synthetic_06": {
+      "title": "Synthetic Domain Note #06",
+      "domain_ids": [
+        "dom_catalog"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #06."
+    },
+    "text_synthetic_07": {
+      "title": "Synthetic Domain Note #07",
+      "domain_ids": [
+        "dom_audit"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #07."
+    },
+    "text_synthetic_08": {
+      "title": "Synthetic Domain Note #08",
+      "domain_ids": [
+        "dom_reporting"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #08."
+    },
+    "text_synthetic_09": {
+      "title": "Synthetic Domain Note #09",
+      "domain_ids": [
+        "dom_dispatch"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #09."
+    },
+    "text_synthetic_10": {
+      "title": "Synthetic Domain Note #10",
+      "domain_ids": [
+        "dom_settlement"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #10."
+    },
+    "text_synthetic_11": {
+      "title": "Synthetic Domain Note #11",
+      "domain_ids": [
+        "dom_inventory"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #11."
+    },
+    "text_synthetic_12": {
+      "title": "Synthetic Domain Note #12",
+      "domain_ids": [
+        "dom_fulfillment"
+      ],
+      "basis": "inferred",
+      "links": [],
+      "claims": [],
+      "body": "Synthetic placeholder specification for deferred asset #12."
+    }
+  },
+  "deferred_node_updates": {
+    "node_synthetic_01": {
+      "title": "Synthetic Reference Table 01",
+      "domain_ids": [
+        "dom_dispatch"
+      ],
+      "basis": "inferred",
+      "position": {
+        "stage": "reference",
+        "basis": "inferred"
+      },
+      "business_definition": "Synthetic reference dimension used for unit tests.",
+      "fields": [
+        {
+          "name": "ref_id",
+          "data_type": "VARCHAR(32)",
+          "basis": "inferred"
+        }
+      ]
+    },
+    "node_synthetic_02": {
+      "title": "Synthetic Result Table 02",
+      "domain_ids": [
+        "dom_settlement"
+      ],
+      "basis": "inferred",
+      "position": {
+        "stage": "result",
+        "basis": "inferred"
+      },
+      "business_definition": "Synthetic result table used for unit tests.",
+      "fields": [
+        {
+          "name": "bill_month",
+          "data_type": "VARCHAR(7)",
+          "basis": "inferred"
+        }
+      ]
+    }
+  },
+  "zero_field_node_notes": {
+    "node_zero_01": "Synthetic zero-field observation note #01.",
+    "node_zero_02": "Synthetic zero-field observation note #02.",
+    "node_zero_03": "Synthetic zero-field observation note #03.",
+    "node_zero_04": "Synthetic zero-field observation note #04.",
+    "node_zero_05": "Synthetic zero-field observation note #05.",
+    "node_zero_06": "Synthetic zero-field observation note #06."
+  },
+  "cross_node_mounts": {
+    "node_synthetic_01": [
+      "text_synthetic_01"
+    ],
+    "node_synthetic_02": [
+      "text_synthetic_02"
+    ],
+    "node_synthetic_03": [
+      "text_synthetic_03"
+    ]
+  },
+  "boundary_issue_spec": null
+}

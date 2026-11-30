@@ -1,0 +1,81 @@
+main_llm:
+  provider: deepseek
+  model: deepseek-flash
+  api_key_env: DEEPSEEK_API_KEY
+  base_url: https://api.deepseek.com
+  thinking: true
+  thinking_effort: low
+auxiliary_llm:
+  provider: deepseek
+  model: deepseek-flash
+  api_key_env: DEEPSEEK_API_KEY
+  base_url: https://api.deepseek.com
+  thinking: true
+  thinking_effort: low
+catalog_generation_llm:
+  provider: custom
+  protocol: openai
+  base_url: https://ark.cn-beijing.volces.com/api/coding/v3
+  model: deepseek-v4.1-flash
+  thinking: true
+  thinking_effort: low
+  request_timeout_seconds: 180
+  subagent_max_turns: 200
+  llm_retry:
+    attempts: 6
+    base_delay: 10
+    max_delay: 60
+  api_key_env: CATALOG_GENERATION_API_KEY
+llm_assignment:
+  l1: main
+  default_tool: auxiliary
+plugins:
+- db_kb
+- catalog_builder
+catalog_builder:
+  config_path: config/catalog_builder.yaml
+catalog_library:
+  roots:
+  - docs/examples/material_driven_kb_v2/kb
+  - docs/examples/material_driven_kb_v2/catalogs/settlement_kb
+paths:
+  vendor_dir: null
+  model_dir: null
+  data_dir: data
+  log_dir: logs
+runtime:
+  max_tool_turns: 100
+  task_runner_workers: 16
+  async_retention:
+    seconds: 86400
+    check_interval: 300
+  input_pool_workers: 4
+  web_port: 8093
+  session_retention_days: 90
+  event_retention:
+    seconds: 1800
+    max_tasks: 100
+    max_events: 100000
+  context_limit: 1000000
+  compact_max_input_tokens: 850000
+  compact_trigger_ratio: 0.7
+  terminal_preview_chars: 8000
+  tool_result_truncate:
+    after_turns: 4
+    threshold_tokens: 2000
+    head_tokens: 1000
+    tail_tokens: 800
+  llm_retry:
+    attempts: 3
+    base_delay: 2.0
+    max_delay: 30.0
+db_kb_query:
+  total_timeout_seconds: 30
+  regex_timeout_seconds: 10
+  cache_bytes: 67108864
+  soft_output_bytes: 50000
+  max_nodes: 100
+  max_edges: 300
+  max_paths: 20
+  max_states: 200000
+  max_internal_records: 2000

@@ -1,0 +1,12 @@
+catalog_id: demo_dispatch_v2
+kb_id: demo_dispatch_v2
+format_version: "0.2"
+title: 仓库发运日报合成 Catalog
+description: 仅用于 v0.2 只读 Demo 的合成知识目录 (Catalog)，不包含真实材料。
+domains:
+  dispatch:
+    name: 发运
+    description: 发运日报与发运量口径。
+  warehouse:
+    name: 仓库
+    description: 仓库日历与跨域共享的数据对象。

@@ -1,0 +1,107 @@
+{
+  "scope": "Only generated settlement catalog display pages; no authoritative asset changes.",
+  "changes": [
+    {
+      "path": "demos/settlement/catalog/INDEX.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/INDEX.md",
+      "original_sha256": "ecab45f99e8f22ee8149372e3afdee6a2e0f5513e20f912fc6474e15e6b872a3",
+      "new_sha256": "b50d244675353d92b6ef160aa1d1f65f604784c93dc19e997f9cfe78b7601fe4",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/checks/acceptance.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/checks/acceptance.md",
+      "original_sha256": "4dd30ead1c84a8948e87a7ebfa2c823ff0b4d831609b1ec5a00806eddb01ef6a",
+      "new_sha256": "28c67748d60fa7791a13dd2de04d575119edbe57cec0b51bd17c99baa6b5595a",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/checks/report.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/checks/report.md",
+      "original_sha256": "c2794972b2e714779886f7ec863e5c276a32639bafaa2dd0cd81f6991d182472",
+      "new_sha256": "bb6ea48d5644f3820c72f22f191672c161dacf51c8d17cb3cdf893250b046821",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/views/domains/audit.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/views/domains/audit.md",
+      "original_sha256": "a11fda3f6c9acf9c724316fb9e3b9fd8b3d7cd9893e6954178efbec087e91c41",
+      "new_sha256": "c46393ce586a573c4861fb72c8b96dbd3dbde77b5636bfbaffb70888800551d3",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/views/domains/billing.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/views/domains/billing.md",
+      "original_sha256": "3075ffbcc066f929fd5f47b7d21073235cb196d5b858c02492cbe20e9f70a33e",
+      "new_sha256": "96a608d455615617b448ab8afdfc61982af1ef44bd4c3fc727a21b3761183c6a",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/views/issues.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/views/issues.md",
+      "original_sha256": "594234be99951b99004d3524e822d298fa06a21cd429a06fb1b30f0fca6bd20d",
+      "new_sha256": "41923b975d76fdc3f5446fb5a1b3969e65722fb1bd991a7ba0e5309e5c05f963",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/views/objects/node_monthly_invoice.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/views/objects/node_monthly_invoice.md",
+      "original_sha256": "8edf8ec0dd335004ad1740e16f1217098a84043c98af49787f85d54b4102a5ea",
+      "new_sha256": "e43999e39487c4e6a4be0426774fc45c49d4f5d13c031437aa35dbf891f17745",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/views/objects/node_rate_card.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/views/objects/node_rate_card.md",
+      "original_sha256": "dcfb7c36821f5241fc4d228ff4fbf8256793e29b2c9de8fe987a363b7c1d3b13",
+      "new_sha256": "883d6950292e009d96f88cb0ef3a019632ebe20c732e4f257ea5f5cad5add9e6",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/views/objects/node_storage_event.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/views/objects/node_storage_event.md",
+      "original_sha256": "0f11716f3c5e5259b42e6cfc38c98a84fa6e27b4c58f467a9bc6ab10742b0263",
+      "new_sha256": "c82390ae47fbd3e1323bf84c02e73f662a44948a03400f89d7c9847ecc3c9ae5",
+      "change": "generated_view_refresh"
+    },
+    {
+      "path": "demos/settlement/catalog/views/relations.md",
+      "source_path": "docs/examples/material_driven_kb_v2/catalogs/settlement_kb/views/relations.md",
+      "original_sha256": null,
+      "new_sha256": "42986fe0d3fbd1683f34c15aeb343cae9cddf723d03b34a70cad6bf1ba8ecd5a",
+      "change": "generated_view_added"
+    }
+  ],
+  "demo_checks": [
+    {
+      "catalog": "dispatch",
+      "catalog_id": "demo_dispatch_v2",
+      "nodes": 3,
+      "edges": 3,
+      "texts": 7,
+      "source_versions": 5,
+      "script_versions": 3,
+      "load": "passed",
+      "references": "passed",
+      "derived_views": "passed",
+      "script_hashes": "passed",
+      "topology": "passed",
+      "source_materials_included": true
+    },
+    {
+      "catalog": "settlement",
+      "catalog_id": "demo_settlement_v2",
+      "nodes": 3,
+      "edges": 3,
+      "texts": 4,
+      "source_versions": 3,
+      "script_versions": 1,
+      "load": "passed",
+      "references": "passed",
+      "derived_views": "passed",
+      "script_hashes": "passed",
+      "topology": "passed",
+      "source_materials_included": false
+    }
+  ]
+}

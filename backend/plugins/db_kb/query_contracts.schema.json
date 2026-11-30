@@ -1,0 +1,667 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DB-KB higher-order query v2 canonical semantic inputs",
+  "description": "Canonical input contract, shared by runtime and engineering documentation. Validate after legacy alias normalization and framework control consumption. Defaults are annotations; conditional defaults and Catalog-dependent checks are specified in the companion Markdown contract. Runtime uses core.tools.contracts strict integer checking, rejecting bool and integral floats.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "const": "db_kb_inspect_script"
+        },
+        "arguments": {
+          "$ref": "#/$defs/inspect"
+        }
+      },
+      "required": [
+        "tool",
+        "arguments"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "const": "db_kb_search"
+        },
+        "arguments": {
+          "$ref": "#/$defs/search"
+        }
+      },
+      "required": [
+        "tool",
+        "arguments"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "const": "db_kb_get_lineage_context"
+        },
+        "arguments": {
+          "$ref": "#/$defs/lineage"
+        }
+      },
+      "required": [
+        "tool",
+        "arguments"
+      ]
+    }
+  ],
+  "$defs": {
+    "inspect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expected_catalog_fingerprint": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional optimistic snapshot guard; emitted on continuation queries."
+        },
+        "max_output_chars": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 48000,
+          "default": 12000
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "target_node": {
+          "type": "string",
+          "minLength": 1
+        },
+        "construct_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "step_outline",
+              "write_statement",
+              "subquery_cte",
+              "join_relation",
+              "window_dedup",
+              "filter_where",
+              "case_when_rule",
+              "field_projection"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "write_target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "read_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selector_mode": {
+          "type": "string",
+          "enum": [
+            "identifier",
+            "regex"
+          ],
+          "default": "identifier"
+        },
+        "allow_partial_matches": {
+          "type": "boolean",
+          "default": true
+        },
+        "document_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "match_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_matches_per_script": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "scripts"
+          ]
+        },
+        {
+          "required": [
+            "target_node"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "match_offset"
+            ]
+          },
+          "then": {
+            "required": [
+              "scripts"
+            ],
+            "properties": {
+              "scripts": {
+                "maxItems": 1
+              },
+              "document_offset": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "construct_types"
+                ],
+                "properties": {
+                  "construct_types": {
+                    "const": [
+                      "step_outline"
+                    ]
+                  }
+                }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "construct_types"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_node"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "write_target"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "read_source"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_field"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "source_field"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {},
+          "else": {
+            "properties": {
+              "max_matches_per_script": {
+                "maximum": 50
+              }
+            }
+          }
+        }
+      ]
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expected_catalog_fingerprint": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional optimistic snapshot guard; emitted on continuation queries."
+        },
+        "max_output_chars": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 48000,
+          "default": 12000
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "query_mode": {
+          "type": "string",
+          "enum": [
+            "regex",
+            "literal"
+          ],
+          "default": "regex"
+        },
+        "domain_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "asset_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "domain",
+              "node",
+              "edge",
+              "text",
+              "script"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "search_scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "identity",
+              "definition",
+              "fields",
+              "claims",
+              "body",
+              "script_code"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "text_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "role_filter": {
+          "type": "string",
+          "enum": [
+            "all",
+            "result",
+            "pipeline",
+            "intermediate",
+            "upstream",
+            "reference",
+            "unknown"
+          ],
+          "default": "all"
+        },
+        "context_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 1
+        },
+        "max_matches_per_asset": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 3
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "asset_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "domain",
+                "node",
+                "edge",
+                "text",
+                "script"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ]
+        },
+        "match_offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "match_offset"
+            ]
+          },
+          "then": {
+            "required": [
+              "asset_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "asset_ref"
+            ]
+          },
+          "then": {
+            "properties": {
+              "offset": {
+                "const": 0
+              },
+              "limit": {
+                "const": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expected_catalog_fingerprint": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional optimistic snapshot guard; emitted on continuation queries."
+        },
+        "max_output_chars": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 48000,
+          "default": 12000
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "upstream",
+            "downstream",
+            "both",
+            "between"
+          ],
+          "default": "both"
+        },
+        "max_hops": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 2
+        },
+        "to_target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field_filter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "include_pipeline_steps": {
+          "type": "boolean",
+          "default": false
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "logical_context",
+            "exact_trace"
+          ],
+          "default": "logical_context"
+        },
+        "source_version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pipeline_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "graph",
+            "paths",
+            "pairs",
+            "steps",
+            "segments",
+            "evidence",
+            "internal_paths",
+            "field_aliases",
+            "diagnostics"
+          ],
+          "default": "graph"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      },
+      "required": [
+        "targets"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "direction"
+            ],
+            "properties": {
+              "direction": {
+                "const": "between"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "to_target"
+                ]
+              },
+              {
+                "properties": {
+                  "targets": {
+                    "minItems": 2
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "exact_trace"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "to_target"
+                ],
+                "properties": {
+                  "targets": {
+                    "maxItems": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "targets": {
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "not": {
+                  "required": [
+                    "to_target"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "source_field"
+                ]
+              },
+              {
+                "required": [
+                  "target_field"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "exact_trace"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "section"
+            ],
+            "properties": {
+              "section": {
+                "const": "steps"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "pipeline_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "section"
+            ],
+            "properties": {
+              "section": {
+                "enum": [
+                  "segments",
+                  "evidence",
+                  "internal_paths",
+                  "field_aliases",
+                  "diagnostics"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "exact_trace"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

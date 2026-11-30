@@ -1,0 +1,29 @@
+snapshot_id: snap_settlement_2026_10_24
+package_id: pkg_settlement_demo
+captured_at: "2026-10-24"
+versions:
+  - source_version_id: src_contract_doc
+    sha256: 39352392989f6cc42ac07a80b9473491a4bef8e58f4e3f57ef05c82f9b61aead
+    availability: original
+    media_type: text/markdown
+  - source_version_id: src_billing_ddl
+    sha256: 36a02e7dc7957d5a87631f61ba3f652c30fc0e27c0ecdf835a178a5bbda642a1
+    availability: original
+    media_type: text/plain
+  - source_version_id: src_calc_invoice_sql
+    sha256: 741bd373234a75fa74d79a8d3ec6602fb6da4bd061386914176be213ec62c77c
+    availability: original
+    media_type: text/plain
+items:
+  - source_item_id: item_contract_doc
+    source_version_id: src_contract_doc
+    occurrences:
+      - path: materials/settlement_contract.md
+  - source_item_id: item_billing_ddl
+    source_version_id: src_billing_ddl
+    occurrences:
+      - path: materials/billing_schema.sql
+  - source_item_id: item_calc_invoice_sql
+    source_version_id: src_calc_invoice_sql
+    occurrences:
+      - path: materials/calc_invoice.sql

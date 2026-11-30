@@ -1,0 +1,27 @@
+{
+  "source_commit": "175276303d76d3abed416068d6707c68b366084b",
+  "source_worktree_clean": true,
+  "backend": {
+    "passed": 994,
+    "warnings": 1,
+    "environment": "fresh venv, Windows/Python 3.13.14",
+    "command": "python tools/run_tests.py --runtime <assembled-runtime> --tb=short",
+    "note": "Only inert credentials injected into the regression subprocess; no real LLM calls"
+  },
+  "frontend": {
+    "passed": 49,
+    "build": "passed",
+    "matches_committed_static": true
+  },
+  "installation": {
+    "resolved_lock": "requirements-lock-win-py313.txt",
+    "clean_venv_install": "passed",
+    "pip_check": "passed"
+  },
+  "offline_smoke": "passed; both demo catalogs load/switch; plugins mounted; root/static/API; parser imports",
+  "host_start": "passed; existing dump mode; settlement active; HTTP 200; owned process stopped",
+  "demo_format": "settlement derived pages only; authoritative files unchanged",
+  "llm_calls": 0,
+  "sql_executions": 0,
+  "initial_test_environment_issue": "Without keys, one original SDK-construction test failed before transport. Resolved by tools/run_tests.py process-local dummy keys; no source or test edits."
+}

@@ -1,0 +1,32 @@
+[project]
+name = "db-kb-agent"
+version = "0.1.0"
+description = "Lightweight Single-Layer L1 + Custom SubAgent + Plugin Host for Database Knowledge Systems"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.0.0",
+    "httpx>=0.27.0",
+    "pyyaml>=6.0",
+    "jsonschema>=4.23,<5",
+    "pyparsing>=3.1.0",
+    "lxml==6.1.1",
+    "pypdf==6.21.2",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.29.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "real_llm: calls configured live LLM endpoints",
+    "area_runtime: L1 runtime, capabilities, models, prompts, compact, and plugin mounting",
+    "area_session: session persistence, task lifecycle, checkpoints, and asynchronous work",
+    "area_tools: regular tool contracts, handlers, and custom_subagent integration",
+    "area_web: Web API, frontend, monitoring, and plugin routes",
+    "area_plugin: plugins/db_kb and plugin_registry unit tests",
+]

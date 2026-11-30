@@ -1,0 +1,5 @@
+packages:
+  - package_id: pkg_dispatch_demo
+    title: 仓库发运日报合成材料包
+    description: 仅用于 v0.2 只读 Demo 的虚构材料包，不包含真实业务材料或凭证。
+    material_root: ../../materials

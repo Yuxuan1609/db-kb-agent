@@ -1,0 +1,5255 @@
+{
+  "catalog": {
+    "projection_version": "delivery-projection/1",
+    "catalog_id": "synthetic",
+    "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+    "asset_kind": "catalog",
+    "title": "拓扑合成验收目录",
+    "format_version": "0.2",
+    "counts": {
+      "tables": 15,
+      "pipelines": 0,
+      "edges": 9,
+      "texts": 0,
+      "domains": 2
+    },
+    "meta": {},
+    "domains": [
+      {
+        "domain_id": "dom_dag",
+        "title": "简单加工域",
+        "summary": "",
+        "counts": {
+          "tables": 4,
+          "pipelines": 0,
+          "texts": 0
+        },
+        "anchors": [
+          {
+            "name": "fixture.table_f",
+            "summary": "上游输入的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "name": "fixture.table_h",
+            "summary": "最终结果的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "name": "fixture.table_g",
+            "summary": "中间加工的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "name": "fixture.table_i",
+            "summary": "晚消费维表的合成定义，仅用于前端拓扑验收。"
+          }
+        ]
+      },
+      {
+        "domain_id": "dom_synthetic",
+        "title": "综合拓扑域",
+        "summary": "",
+        "counts": {
+          "tables": 15,
+          "pipelines": 0,
+          "texts": 0
+        },
+        "anchors": [
+          {
+            "name": "fixture.table_f",
+            "summary": "上游输入的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "name": "fixture.table_h",
+            "summary": "最终结果的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "name": "fixture.table_a",
+            "summary": "环路甲的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "name": "fixture.table_b",
+            "summary": "环路乙的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "name": "fixture.table_c",
+            "summary": "独立自环的合成定义，仅用于前端拓扑验收。"
+          }
+        ]
+      }
+    ],
+    "global_texts": [],
+    "navigation": {
+      "issues": "views/issues.md",
+      "checks": "checks/report.md"
+    }
+  },
+  "graphs": {
+    "all": {
+      "schema_version": "graph-view/1",
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "domain": null,
+      "title": "拓扑合成验收目录",
+      "budget": {
+        "max_display": 100,
+        "max_hidden": 500,
+        "in_scope_total": 15,
+        "display_count": 15,
+        "hidden_count": 0,
+        "omitted_count": 0,
+        "policy_id": "pinned-focus-anchor-neighborhood/1",
+        "policy_label": "固定与聚焦对象优先，其次业务域入口、关系邻近和已声明角色"
+      },
+      "nodes": [
+        {
+          "node_id": "node_f",
+          "name": "fixture.table_f",
+          "title": "上游输入",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "upstream",
+          "summary": "上游输入的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "domain_entry",
+            "reason_label": "业务域入口对象",
+            "priority": 15
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 0 → 出度 1）；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 1,
+            "group_id": "scc:node_f",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "upstream"
+        },
+        {
+          "node_id": "node_g",
+          "name": "fixture.table_g",
+          "title": "中间加工",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "intermediate",
+          "summary": "中间加工的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 14
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 1 → 出度 1）；原始层 1 → 展示列 L1",
+            "in_degree": 1,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 1,
+            "group_id": "scc:node_g",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_h",
+          "name": "fixture.table_h",
+          "title": "最终结果",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "result",
+          "summary": "最终结果的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 13
+          },
+          "layout": {
+            "layer_index": 2,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 2 → 出度 0）；原始层 2 → 展示列 L2",
+            "in_degree": 2,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 1,
+            "group_id": "scc:node_h",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "result"
+        },
+        {
+          "node_id": "node_i",
+          "name": "fixture.table_i",
+          "title": "晚消费维表",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "reference",
+          "summary": "晚消费维表的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 12
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 0 → 出度 1）；源超节点由原始层 0 右移至 1，贴近最早消费者；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 1,
+            "group_id": "scc:node_i",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "reference"
+        },
+        {
+          "node_id": "node_a",
+          "name": "fixture.table_a",
+          "title": "环路甲",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "环路甲的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 11
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "supernode_scc",
+            "layout_source_label": "环内同层（SCC）",
+            "layout_reason": "血缘强连通分量 scc:node_a 共 2 个节点，同列展示并保留环边；含自环，自环不计入公开入度/出度；原始层 0 → 展示列 L0",
+            "in_degree": 1,
+            "out_degree": 1,
+            "in_cycle": true,
+            "component_rank": 0,
+            "group_id": "scc:node_a",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_b",
+          "name": "fixture.table_b",
+          "title": "环路乙",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "环路乙的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 10
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "supernode_scc",
+            "layout_source_label": "环内同层（SCC）",
+            "layout_reason": "血缘强连通分量 scc:node_a 共 2 个节点，同列展示并保留环边；原始层 0 → 展示列 L0",
+            "in_degree": 1,
+            "out_degree": 1,
+            "in_cycle": true,
+            "component_rank": 0,
+            "group_id": "scc:node_a",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_c",
+          "name": "fixture.table_c",
+          "title": "独立自环",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "独立自环的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 9
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "supernode_scc",
+            "layout_source_label": "环内同层（SCC）",
+            "layout_reason": "血缘强连通分量 scc:node_c 共 1 个节点，同列展示并保留环边；含自环，自环不计入公开入度/出度；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": true,
+            "component_rank": 3,
+            "group_id": "scc:node_c",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_d",
+          "name": "fixture.table_d",
+          "title": "关联甲",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联甲的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 8
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "association_anchor",
+            "layout_source_label": "关联吸附",
+            "layout_reason": "关联组从 1 个候选血缘 SCC 中按层号下中位数及 ID 选择 scc:node_a（原始层 0），前移偏好 0 层；不产生血缘约束；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 0,
+            "group_id": "assoc:node_d",
+            "group_kind": "association",
+            "anchor_group_id": "scc:node_a"
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_e",
+          "name": "fixture.table_e",
+          "title": "关联乙",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联乙的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 7
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "association_anchor",
+            "layout_source_label": "关联吸附",
+            "layout_reason": "关联组从 1 个候选血缘 SCC 中按层号下中位数及 ID 选择 scc:node_a（原始层 0），前移偏好 0 层；不产生血缘约束；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 0,
+            "group_id": "assoc:node_d",
+            "group_kind": "association",
+            "anchor_group_id": "scc:node_a"
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_j",
+          "name": "fixture.table_j",
+          "title": "孤立未知",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "孤立未知的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 6
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "fallback_unknown",
+            "layout_source_label": "未知位置",
+            "layout_reason": "阶段兜底归置；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 4,
+            "group_id": "isolated:node_j",
+            "group_kind": "isolated",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_k",
+          "name": "fixture.table_k",
+          "title": "关联独立甲",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联独立甲的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 5
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "association_group",
+            "layout_source_label": "关联成组",
+            "layout_reason": "无血缘锚点，按组内声明阶段的兜底层下中位数归置，保留各成员阶段；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 2,
+            "group_id": "assoc:node_k",
+            "group_kind": "association",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_l",
+          "name": "fixture.table_l",
+          "title": "关联独立乙",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联独立乙的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 4
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "association_group",
+            "layout_source_label": "关联成组",
+            "layout_reason": "无血缘锚点，按组内声明阶段的兜底层下中位数归置，保留各成员阶段；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 2,
+            "group_id": "assoc:node_k",
+            "group_kind": "association",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_m",
+          "name": "fixture.table_m",
+          "title": "关联独立丙",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联独立丙的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 3
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "association_group",
+            "layout_source_label": "关联成组",
+            "layout_reason": "无血缘锚点，按组内声明阶段的兜底层下中位数归置，保留各成员阶段；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 2,
+            "group_id": "assoc:node_k",
+            "group_kind": "association",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_n",
+          "name": "fixture.table_n",
+          "title": "旧布局来源",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "旧布局来源的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 2
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "cycle_fallback",
+            "layout_source_label": "旧版环路兜底",
+            "layout_reason": "阶段兜底归置；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 4,
+            "group_id": "isolated:node_n",
+            "group_kind": "isolated",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_o",
+          "name": "fixture.table_o",
+          "title": "未来布局来源",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "未来布局来源的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 1
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "future_layout",
+            "layout_source_label": "未来布局来源",
+            "layout_reason": "阶段兜底归置；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 4,
+            "group_id": "isolated:node_o",
+            "group_kind": "isolated",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        }
+      ],
+      "edges": [
+        {
+          "edge_id": "edge_aa",
+          "kind": "lineage",
+          "node_ids": [
+            "node_a"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "甲的回环",
+          "from_node_id": "node_a",
+          "to_node_id": "node_a"
+        },
+        {
+          "edge_id": "edge_ab",
+          "kind": "lineage",
+          "node_ids": [
+            "node_a",
+            "node_b"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "甲到乙",
+          "from_node_id": "node_a",
+          "to_node_id": "node_b"
+        },
+        {
+          "edge_id": "edge_anchor",
+          "kind": "association",
+          "node_ids": [
+            "node_b",
+            "node_d",
+            "node_e"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "三端锚定关联"
+        },
+        {
+          "edge_id": "edge_ba",
+          "kind": "lineage",
+          "node_ids": [
+            "node_a",
+            "node_b"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "乙到甲",
+          "from_node_id": "node_b",
+          "to_node_id": "node_a"
+        },
+        {
+          "edge_id": "edge_cc",
+          "kind": "lineage",
+          "node_ids": [
+            "node_c"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "独立自环关系",
+          "from_node_id": "node_c",
+          "to_node_id": "node_c"
+        },
+        {
+          "edge_id": "edge_fg",
+          "kind": "lineage",
+          "node_ids": [
+            "node_f",
+            "node_g"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "输入到加工",
+          "from_node_id": "node_f",
+          "to_node_id": "node_g"
+        },
+        {
+          "edge_id": "edge_gh",
+          "kind": "lineage",
+          "node_ids": [
+            "node_g",
+            "node_h"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "加工到结果",
+          "from_node_id": "node_g",
+          "to_node_id": "node_h"
+        },
+        {
+          "edge_id": "edge_group",
+          "kind": "association",
+          "node_ids": [
+            "node_k",
+            "node_l",
+            "node_m"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "三端独立关联"
+        },
+        {
+          "edge_id": "edge_ih",
+          "kind": "lineage",
+          "node_ids": [
+            "node_h",
+            "node_i"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "维表晚消费",
+          "from_node_id": "node_i",
+          "to_node_id": "node_h"
+        }
+      ],
+      "layers": [
+        {
+          "index": 0,
+          "label": "L0",
+          "node_ids": [
+            "node_a",
+            "node_b",
+            "node_d",
+            "node_e",
+            "node_f",
+            "node_c"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "L1",
+          "node_ids": [
+            "node_i",
+            "node_g",
+            "node_k",
+            "node_l",
+            "node_m",
+            "node_j",
+            "node_n",
+            "node_o"
+          ]
+        },
+        {
+          "index": 2,
+          "label": "L2",
+          "node_ids": [
+            "node_h"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "group_id": "assoc:node_d",
+          "kind": "association",
+          "component_rank": 0,
+          "node_ids": [
+            "node_d",
+            "node_e"
+          ],
+          "anchor_group_id": "scc:node_a"
+        },
+        {
+          "group_id": "assoc:node_k",
+          "kind": "association",
+          "component_rank": 2,
+          "node_ids": [
+            "node_k",
+            "node_l",
+            "node_m"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "isolated:node_j",
+          "kind": "isolated",
+          "component_rank": 4,
+          "node_ids": [
+            "node_j"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "isolated:node_n",
+          "kind": "isolated",
+          "component_rank": 4,
+          "node_ids": [
+            "node_n"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "isolated:node_o",
+          "kind": "isolated",
+          "component_rank": 4,
+          "node_ids": [
+            "node_o"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_a",
+          "kind": "lineage_scc",
+          "component_rank": 0,
+          "node_ids": [
+            "node_a",
+            "node_b"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_c",
+          "kind": "lineage_scc",
+          "component_rank": 3,
+          "node_ids": [
+            "node_c"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_f",
+          "kind": "lineage_scc",
+          "component_rank": 1,
+          "node_ids": [
+            "node_f"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_g",
+          "kind": "lineage_scc",
+          "component_rank": 1,
+          "node_ids": [
+            "node_g"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_h",
+          "kind": "lineage_scc",
+          "component_rank": 1,
+          "node_ids": [
+            "node_h"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_i",
+          "kind": "lineage_scc",
+          "component_rank": 1,
+          "node_ids": [
+            "node_i"
+          ],
+          "anchor_group_id": null
+        }
+      ],
+      "domain_flows_scope": "catalog",
+      "domain_flows": [
+        {
+          "from_domain_id": "dom_dag",
+          "to_domain_id": "dom_synthetic",
+          "edge_count": 3
+        },
+        {
+          "from_domain_id": "dom_synthetic",
+          "to_domain_id": "dom_dag",
+          "edge_count": 3
+        }
+      ],
+      "edge_counts": {
+        "in_scope_total": 9,
+        "returned": 9,
+        "omitted_count": 0
+      }
+    },
+    "dom_synthetic": {
+      "schema_version": "graph-view/1",
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "domain": "dom_synthetic",
+      "title": "综合拓扑域",
+      "budget": {
+        "max_display": 100,
+        "max_hidden": 500,
+        "in_scope_total": 15,
+        "display_count": 15,
+        "hidden_count": 0,
+        "omitted_count": 0,
+        "policy_id": "pinned-focus-anchor-neighborhood/1",
+        "policy_label": "固定与聚焦对象优先，其次业务域入口、关系邻近和已声明角色"
+      },
+      "nodes": [
+        {
+          "node_id": "node_f",
+          "name": "fixture.table_f",
+          "title": "上游输入",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "upstream",
+          "summary": "上游输入的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "domain_entry",
+            "reason_label": "业务域入口对象",
+            "priority": 15
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 0 → 出度 1）；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 1,
+            "group_id": "scc:node_f",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "upstream"
+        },
+        {
+          "node_id": "node_g",
+          "name": "fixture.table_g",
+          "title": "中间加工",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "intermediate",
+          "summary": "中间加工的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 14
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 1 → 出度 1）；原始层 1 → 展示列 L1",
+            "in_degree": 1,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 1,
+            "group_id": "scc:node_g",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_h",
+          "name": "fixture.table_h",
+          "title": "最终结果",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "result",
+          "summary": "最终结果的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 13
+          },
+          "layout": {
+            "layer_index": 2,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 2 → 出度 0）；原始层 2 → 展示列 L2",
+            "in_degree": 2,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 1,
+            "group_id": "scc:node_h",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "result"
+        },
+        {
+          "node_id": "node_i",
+          "name": "fixture.table_i",
+          "title": "晚消费维表",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "reference",
+          "summary": "晚消费维表的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 12
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 0 → 出度 1）；源超节点由原始层 0 右移至 1，贴近最早消费者；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 1,
+            "group_id": "scc:node_i",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "reference"
+        },
+        {
+          "node_id": "node_a",
+          "name": "fixture.table_a",
+          "title": "环路甲",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "环路甲的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 11
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "supernode_scc",
+            "layout_source_label": "环内同层（SCC）",
+            "layout_reason": "血缘强连通分量 scc:node_a 共 2 个节点，同列展示并保留环边；含自环，自环不计入公开入度/出度；原始层 0 → 展示列 L0",
+            "in_degree": 1,
+            "out_degree": 1,
+            "in_cycle": true,
+            "component_rank": 0,
+            "group_id": "scc:node_a",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_b",
+          "name": "fixture.table_b",
+          "title": "环路乙",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "环路乙的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 10
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "supernode_scc",
+            "layout_source_label": "环内同层（SCC）",
+            "layout_reason": "血缘强连通分量 scc:node_a 共 2 个节点，同列展示并保留环边；原始层 0 → 展示列 L0",
+            "in_degree": 1,
+            "out_degree": 1,
+            "in_cycle": true,
+            "component_rank": 0,
+            "group_id": "scc:node_a",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_c",
+          "name": "fixture.table_c",
+          "title": "独立自环",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "独立自环的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 9
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "supernode_scc",
+            "layout_source_label": "环内同层（SCC）",
+            "layout_reason": "血缘强连通分量 scc:node_c 共 1 个节点，同列展示并保留环边；含自环，自环不计入公开入度/出度；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": true,
+            "component_rank": 3,
+            "group_id": "scc:node_c",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_d",
+          "name": "fixture.table_d",
+          "title": "关联甲",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联甲的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 8
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "association_anchor",
+            "layout_source_label": "关联吸附",
+            "layout_reason": "关联组从 1 个候选血缘 SCC 中按层号下中位数及 ID 选择 scc:node_a（原始层 0），前移偏好 0 层；不产生血缘约束；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 0,
+            "group_id": "assoc:node_d",
+            "group_kind": "association",
+            "anchor_group_id": "scc:node_a"
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_e",
+          "name": "fixture.table_e",
+          "title": "关联乙",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联乙的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 7
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "association_anchor",
+            "layout_source_label": "关联吸附",
+            "layout_reason": "关联组从 1 个候选血缘 SCC 中按层号下中位数及 ID 选择 scc:node_a（原始层 0），前移偏好 0 层；不产生血缘约束；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 0,
+            "group_id": "assoc:node_d",
+            "group_kind": "association",
+            "anchor_group_id": "scc:node_a"
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_j",
+          "name": "fixture.table_j",
+          "title": "孤立未知",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "孤立未知的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 6
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "fallback_unknown",
+            "layout_source_label": "未知位置",
+            "layout_reason": "阶段兜底归置；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 4,
+            "group_id": "isolated:node_j",
+            "group_kind": "isolated",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_k",
+          "name": "fixture.table_k",
+          "title": "关联独立甲",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联独立甲的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 5
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "association_group",
+            "layout_source_label": "关联成组",
+            "layout_reason": "无血缘锚点，按组内声明阶段的兜底层下中位数归置，保留各成员阶段；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 2,
+            "group_id": "assoc:node_k",
+            "group_kind": "association",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_l",
+          "name": "fixture.table_l",
+          "title": "关联独立乙",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联独立乙的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 4
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "association_group",
+            "layout_source_label": "关联成组",
+            "layout_reason": "无血缘锚点，按组内声明阶段的兜底层下中位数归置，保留各成员阶段；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 2,
+            "group_id": "assoc:node_k",
+            "group_kind": "association",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_m",
+          "name": "fixture.table_m",
+          "title": "关联独立丙",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "关联独立丙的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 3
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "association_group",
+            "layout_source_label": "关联成组",
+            "layout_reason": "无血缘锚点，按组内声明阶段的兜底层下中位数归置，保留各成员阶段；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 2,
+            "group_id": "assoc:node_k",
+            "group_kind": "association",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_n",
+          "name": "fixture.table_n",
+          "title": "旧布局来源",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "旧布局来源的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 2
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "cycle_fallback",
+            "layout_source_label": "旧版环路兜底",
+            "layout_reason": "阶段兜底归置；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 4,
+            "group_id": "isolated:node_n",
+            "group_kind": "isolated",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        },
+        {
+          "node_id": "node_o",
+          "name": "fixture.table_o",
+          "title": "未来布局来源",
+          "object_type": "table",
+          "basis": "unknown",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "unknown",
+          "summary": "未来布局来源的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "stable_order",
+            "reason_label": "按角色、依据状态与稳定标识排序",
+            "priority": 1
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "future_layout",
+            "layout_source_label": "未来布局来源",
+            "layout_reason": "阶段兜底归置；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 4,
+            "group_id": "isolated:node_o",
+            "group_kind": "isolated",
+            "anchor_group_id": null
+          },
+          "stage": "unknown"
+        }
+      ],
+      "edges": [
+        {
+          "edge_id": "edge_aa",
+          "kind": "lineage",
+          "node_ids": [
+            "node_a"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "甲的回环",
+          "from_node_id": "node_a",
+          "to_node_id": "node_a"
+        },
+        {
+          "edge_id": "edge_ab",
+          "kind": "lineage",
+          "node_ids": [
+            "node_a",
+            "node_b"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "甲到乙",
+          "from_node_id": "node_a",
+          "to_node_id": "node_b"
+        },
+        {
+          "edge_id": "edge_anchor",
+          "kind": "association",
+          "node_ids": [
+            "node_b",
+            "node_d",
+            "node_e"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "三端锚定关联"
+        },
+        {
+          "edge_id": "edge_ba",
+          "kind": "lineage",
+          "node_ids": [
+            "node_a",
+            "node_b"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "乙到甲",
+          "from_node_id": "node_b",
+          "to_node_id": "node_a"
+        },
+        {
+          "edge_id": "edge_cc",
+          "kind": "lineage",
+          "node_ids": [
+            "node_c"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "独立自环关系",
+          "from_node_id": "node_c",
+          "to_node_id": "node_c"
+        },
+        {
+          "edge_id": "edge_fg",
+          "kind": "lineage",
+          "node_ids": [
+            "node_f",
+            "node_g"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "输入到加工",
+          "from_node_id": "node_f",
+          "to_node_id": "node_g"
+        },
+        {
+          "edge_id": "edge_gh",
+          "kind": "lineage",
+          "node_ids": [
+            "node_g",
+            "node_h"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "加工到结果",
+          "from_node_id": "node_g",
+          "to_node_id": "node_h"
+        },
+        {
+          "edge_id": "edge_group",
+          "kind": "association",
+          "node_ids": [
+            "node_k",
+            "node_l",
+            "node_m"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "三端独立关联"
+        },
+        {
+          "edge_id": "edge_ih",
+          "kind": "lineage",
+          "node_ids": [
+            "node_h",
+            "node_i"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "维表晚消费",
+          "from_node_id": "node_i",
+          "to_node_id": "node_h"
+        }
+      ],
+      "layers": [
+        {
+          "index": 0,
+          "label": "L0",
+          "node_ids": [
+            "node_a",
+            "node_b",
+            "node_d",
+            "node_e",
+            "node_f",
+            "node_c"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "L1",
+          "node_ids": [
+            "node_i",
+            "node_g",
+            "node_k",
+            "node_l",
+            "node_m",
+            "node_j",
+            "node_n",
+            "node_o"
+          ]
+        },
+        {
+          "index": 2,
+          "label": "L2",
+          "node_ids": [
+            "node_h"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "group_id": "assoc:node_d",
+          "kind": "association",
+          "component_rank": 0,
+          "node_ids": [
+            "node_d",
+            "node_e"
+          ],
+          "anchor_group_id": "scc:node_a"
+        },
+        {
+          "group_id": "assoc:node_k",
+          "kind": "association",
+          "component_rank": 2,
+          "node_ids": [
+            "node_k",
+            "node_l",
+            "node_m"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "isolated:node_j",
+          "kind": "isolated",
+          "component_rank": 4,
+          "node_ids": [
+            "node_j"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "isolated:node_n",
+          "kind": "isolated",
+          "component_rank": 4,
+          "node_ids": [
+            "node_n"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "isolated:node_o",
+          "kind": "isolated",
+          "component_rank": 4,
+          "node_ids": [
+            "node_o"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_a",
+          "kind": "lineage_scc",
+          "component_rank": 0,
+          "node_ids": [
+            "node_a",
+            "node_b"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_c",
+          "kind": "lineage_scc",
+          "component_rank": 3,
+          "node_ids": [
+            "node_c"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_f",
+          "kind": "lineage_scc",
+          "component_rank": 1,
+          "node_ids": [
+            "node_f"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_g",
+          "kind": "lineage_scc",
+          "component_rank": 1,
+          "node_ids": [
+            "node_g"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_h",
+          "kind": "lineage_scc",
+          "component_rank": 1,
+          "node_ids": [
+            "node_h"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_i",
+          "kind": "lineage_scc",
+          "component_rank": 1,
+          "node_ids": [
+            "node_i"
+          ],
+          "anchor_group_id": null
+        }
+      ],
+      "domain_flows_scope": "catalog",
+      "domain_flows": [
+        {
+          "from_domain_id": "dom_dag",
+          "to_domain_id": "dom_synthetic",
+          "edge_count": 3
+        },
+        {
+          "from_domain_id": "dom_synthetic",
+          "to_domain_id": "dom_dag",
+          "edge_count": 3
+        }
+      ],
+      "edge_counts": {
+        "in_scope_total": 9,
+        "returned": 9,
+        "omitted_count": 0
+      }
+    },
+    "dom_dag": {
+      "schema_version": "graph-view/1",
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "domain": "dom_dag",
+      "title": "简单加工域",
+      "budget": {
+        "max_display": 100,
+        "max_hidden": 500,
+        "in_scope_total": 4,
+        "display_count": 4,
+        "hidden_count": 0,
+        "omitted_count": 0,
+        "policy_id": "pinned-focus-anchor-neighborhood/1",
+        "policy_label": "固定与聚焦对象优先，其次业务域入口、关系邻近和已声明角色"
+      },
+      "nodes": [
+        {
+          "node_id": "node_f",
+          "name": "fixture.table_f",
+          "title": "上游输入",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "upstream",
+          "summary": "上游输入的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "domain_entry",
+            "reason_label": "业务域入口对象",
+            "priority": 4
+          },
+          "layout": {
+            "layer_index": 0,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 0 → 出度 1）；原始层 0 → 展示列 L0",
+            "in_degree": 0,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 0,
+            "group_id": "scc:node_f",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "upstream"
+        },
+        {
+          "node_id": "node_g",
+          "name": "fixture.table_g",
+          "title": "中间加工",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "intermediate",
+          "summary": "中间加工的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 3
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 1 → 出度 1）；原始层 1 → 展示列 L1",
+            "in_degree": 1,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 0,
+            "group_id": "scc:node_g",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "intermediate"
+        },
+        {
+          "node_id": "node_h",
+          "name": "fixture.table_h",
+          "title": "最终结果",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "result",
+          "summary": "最终结果的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 2
+          },
+          "layout": {
+            "layer_index": 2,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 2 → 出度 0）；原始层 2 → 展示列 L2",
+            "in_degree": 2,
+            "out_degree": 0,
+            "in_cycle": false,
+            "component_rank": 0,
+            "group_id": "scc:node_h",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "result"
+        },
+        {
+          "node_id": "node_i",
+          "name": "fixture.table_i",
+          "title": "晚消费维表",
+          "object_type": "table",
+          "basis": "direct",
+          "domain_ids": [
+            "dom_synthetic"
+          ],
+          "role": "reference",
+          "summary": "晚消费维表的合成定义，仅用于前端拓扑验收。",
+          "has_conflict": false,
+          "field_count": 1,
+          "field_preview": [
+            {
+              "field_id": "id",
+              "name": "id"
+            }
+          ],
+          "locked": false,
+          "issue_count": 0,
+          "omitted_edge_count": 0,
+          "display": {
+            "state": "shown",
+            "reason_code": "near_selection",
+            "reason_label": "与聚焦或入口对象关系邻近",
+            "priority": 1
+          },
+          "layout": {
+            "layer_index": 1,
+            "layout_source": "graph_sort",
+            "layout_source_label": "血缘图拓扑排序",
+            "layout_reason": "由凝聚 DAG 定层（非自环血缘入度 0 → 出度 1）；源超节点由原始层 0 右移至 1，贴近最早消费者；原始层 1 → 展示列 L1",
+            "in_degree": 0,
+            "out_degree": 1,
+            "in_cycle": false,
+            "component_rank": 0,
+            "group_id": "scc:node_i",
+            "group_kind": "lineage_scc",
+            "anchor_group_id": null
+          },
+          "stage": "reference"
+        }
+      ],
+      "edges": [
+        {
+          "edge_id": "edge_fg",
+          "kind": "lineage",
+          "node_ids": [
+            "node_f",
+            "node_g"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "输入到加工",
+          "from_node_id": "node_f",
+          "to_node_id": "node_g"
+        },
+        {
+          "edge_id": "edge_gh",
+          "kind": "lineage",
+          "node_ids": [
+            "node_g",
+            "node_h"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "加工到结果",
+          "from_node_id": "node_g",
+          "to_node_id": "node_h"
+        },
+        {
+          "edge_id": "edge_ih",
+          "kind": "lineage",
+          "node_ids": [
+            "node_h",
+            "node_i"
+          ],
+          "basis": "unknown",
+          "has_conflict": false,
+          "title": "维表晚消费",
+          "from_node_id": "node_i",
+          "to_node_id": "node_h"
+        }
+      ],
+      "layers": [
+        {
+          "index": 0,
+          "label": "L0",
+          "node_ids": [
+            "node_f"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "L1",
+          "node_ids": [
+            "node_i",
+            "node_g"
+          ]
+        },
+        {
+          "index": 2,
+          "label": "L2",
+          "node_ids": [
+            "node_h"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "group_id": "scc:node_f",
+          "kind": "lineage_scc",
+          "component_rank": 0,
+          "node_ids": [
+            "node_f"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_g",
+          "kind": "lineage_scc",
+          "component_rank": 0,
+          "node_ids": [
+            "node_g"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_h",
+          "kind": "lineage_scc",
+          "component_rank": 0,
+          "node_ids": [
+            "node_h"
+          ],
+          "anchor_group_id": null
+        },
+        {
+          "group_id": "scc:node_i",
+          "kind": "lineage_scc",
+          "component_rank": 0,
+          "node_ids": [
+            "node_i"
+          ],
+          "anchor_group_id": null
+        }
+      ],
+      "domain_flows_scope": "catalog",
+      "domain_flows": [
+        {
+          "from_domain_id": "dom_dag",
+          "to_domain_id": "dom_synthetic",
+          "edge_count": 3
+        },
+        {
+          "from_domain_id": "dom_synthetic",
+          "to_domain_id": "dom_dag",
+          "edge_count": 3
+        }
+      ],
+      "edge_counts": {
+        "in_scope_total": 3,
+        "returned": 3,
+        "omitted_count": 0
+      }
+    }
+  },
+  "domains": {
+    "dom_synthetic": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "domain",
+      "domain_id": "dom_synthetic",
+      "title": "综合拓扑域",
+      "summary": "",
+      "basis": "unknown",
+      "counts": {
+        "objects": 15,
+        "texts": 0,
+        "roles": {
+          "result": 1,
+          "pipeline": 0,
+          "intermediate": 1,
+          "upstream": 1,
+          "reference": 1,
+          "unknown": 11
+        }
+      },
+      "pages": {
+        "entries": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "objects": {
+          "total": 15,
+          "offset": 0,
+          "limit": 100,
+          "returned": 15,
+          "partial": false,
+          "next_query": null
+        },
+        "texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "entries": [
+        {
+          "node_id": "node_f",
+          "name": "fixture.table_f",
+          "title": "上游输入",
+          "object_type": "table",
+          "basis": "direct"
+        }
+      ],
+      "objects": {
+        "result": [
+          {
+            "node_id": "node_h",
+            "card": "fixture.table_h · 最终结果 · 最终结果的合成定义，仅用于前端拓扑验收。 · In:fixture.table_g (+1)"
+          }
+        ],
+        "intermediate": [
+          {
+            "node_id": "node_g",
+            "card": "fixture.table_g · 中间加工 · 中间加工的合成定义，仅用于前端拓扑验收。 · In:fixture.table_f · Out:fixture.table_h"
+          }
+        ],
+        "upstream": [
+          {
+            "node_id": "node_f",
+            "card": "fixture.table_f · 上游输入 · 上游输入的合成定义，仅用于前端拓扑验收。 · Out:fixture.table_g"
+          }
+        ],
+        "reference": [
+          {
+            "node_id": "node_i",
+            "card": "fixture.table_i · 晚消费维表 · 晚消费维表的合成定义，仅用于前端拓扑验收。 · Out:fixture.table_h"
+          }
+        ],
+        "unknown": [
+          {
+            "node_id": "node_a",
+            "card": "fixture.table_a · 环路甲 · 环路甲的合成定义，仅用于前端拓扑验收。 · In:fixture.table_a (+1) · Out:fixture.table_a (+1)"
+          },
+          {
+            "node_id": "node_b",
+            "card": "fixture.table_b · 环路乙 · 环路乙的合成定义，仅用于前端拓扑验收。 · In:fixture.table_a · Out:fixture.table_a"
+          },
+          {
+            "node_id": "node_c",
+            "card": "fixture.table_c · 独立自环 · 独立自环的合成定义，仅用于前端拓扑验收。 · In:fixture.table_c · Out:fixture.table_c"
+          },
+          {
+            "node_id": "node_d",
+            "card": "fixture.table_d · 关联甲 · 关联甲的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "node_id": "node_e",
+            "card": "fixture.table_e · 关联乙 · 关联乙的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "node_id": "node_j",
+            "card": "fixture.table_j · 孤立未知 · 孤立未知的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "node_id": "node_k",
+            "card": "fixture.table_k · 关联独立甲 · 关联独立甲的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "node_id": "node_l",
+            "card": "fixture.table_l · 关联独立乙 · 关联独立乙的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "node_id": "node_m",
+            "card": "fixture.table_m · 关联独立丙 · 关联独立丙的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "node_id": "node_n",
+            "card": "fixture.table_n · 旧布局来源 · 旧布局来源的合成定义，仅用于前端拓扑验收。"
+          },
+          {
+            "node_id": "node_o",
+            "card": "fixture.table_o · 未来布局来源 · 未来布局来源的合成定义，仅用于前端拓扑验收。"
+          }
+        ]
+      },
+      "texts": []
+    },
+    "dom_dag": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "domain",
+      "domain_id": "dom_dag",
+      "title": "简单加工域",
+      "summary": "",
+      "basis": "unknown",
+      "counts": {
+        "objects": 4,
+        "texts": 0,
+        "roles": {
+          "result": 1,
+          "pipeline": 0,
+          "intermediate": 1,
+          "upstream": 1,
+          "reference": 1,
+          "unknown": 0
+        }
+      },
+      "pages": {
+        "entries": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "objects": {
+          "total": 4,
+          "offset": 0,
+          "limit": 100,
+          "returned": 4,
+          "partial": false,
+          "next_query": null
+        },
+        "texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "entries": [
+        {
+          "node_id": "node_f",
+          "name": "fixture.table_f",
+          "title": "上游输入",
+          "object_type": "table",
+          "basis": "direct"
+        }
+      ],
+      "objects": {
+        "result": [
+          {
+            "node_id": "node_h",
+            "card": "fixture.table_h · 最终结果 · 最终结果的合成定义，仅用于前端拓扑验收。 · In:fixture.table_g (+1)"
+          }
+        ],
+        "intermediate": [
+          {
+            "node_id": "node_g",
+            "card": "fixture.table_g · 中间加工 · 中间加工的合成定义，仅用于前端拓扑验收。 · In:fixture.table_f · Out:fixture.table_h"
+          }
+        ],
+        "upstream": [
+          {
+            "node_id": "node_f",
+            "card": "fixture.table_f · 上游输入 · 上游输入的合成定义，仅用于前端拓扑验收。 · Out:fixture.table_g"
+          }
+        ],
+        "reference": [
+          {
+            "node_id": "node_i",
+            "card": "fixture.table_i · 晚消费维表 · 晚消费维表的合成定义，仅用于前端拓扑验收。 · Out:fixture.table_h"
+          }
+        ]
+      },
+      "texts": []
+    }
+  },
+  "nodes": {
+    "node_a": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_a",
+        "name": "fixture.table_a",
+        "title": "环路甲",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "环路甲的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 2,
+          "offset": 0,
+          "limit": 20,
+          "returned": 2,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 2,
+          "offset": 0,
+          "limit": 20,
+          "returned": 2,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [
+        {
+          "edge_id": "edge_aa",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": []
+        },
+        {
+          "edge_id": "edge_ba",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_b",
+              "name": "fixture.table_b",
+              "title": "环路乙",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "downstream": [
+        {
+          "edge_id": "edge_aa",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": []
+        },
+        {
+          "edge_id": "edge_ab",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_b",
+              "name": "fixture.table_b",
+              "title": "环路乙",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_b": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_b",
+        "name": "fixture.table_b",
+        "title": "环路乙",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "环路乙的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [
+        {
+          "edge_id": "edge_ab",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_a",
+              "name": "fixture.table_a",
+              "title": "环路甲",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "downstream": [
+        {
+          "edge_id": "edge_ba",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_a",
+              "name": "fixture.table_a",
+              "title": "环路甲",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "associations": [
+        {
+          "edge_id": "edge_anchor",
+          "kind": "association",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_d",
+              "name": "fixture.table_d",
+              "title": "关联甲",
+              "object_type": "table",
+              "basis": "unknown"
+            },
+            {
+              "node_id": "node_e",
+              "name": "fixture.table_e",
+              "title": "关联乙",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_c": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_c",
+        "name": "fixture.table_c",
+        "title": "独立自环",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "独立自环的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [
+        {
+          "edge_id": "edge_cc",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": []
+        }
+      ],
+      "downstream": [
+        {
+          "edge_id": "edge_cc",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": []
+        }
+      ],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_d": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_d",
+        "name": "fixture.table_d",
+        "title": "关联甲",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "关联甲的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [],
+      "associations": [
+        {
+          "edge_id": "edge_anchor",
+          "kind": "association",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_b",
+              "name": "fixture.table_b",
+              "title": "环路乙",
+              "object_type": "table",
+              "basis": "unknown"
+            },
+            {
+              "node_id": "node_e",
+              "name": "fixture.table_e",
+              "title": "关联乙",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_e": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_e",
+        "name": "fixture.table_e",
+        "title": "关联乙",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "关联乙的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [],
+      "associations": [
+        {
+          "edge_id": "edge_anchor",
+          "kind": "association",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_b",
+              "name": "fixture.table_b",
+              "title": "环路乙",
+              "object_type": "table",
+              "basis": "unknown"
+            },
+            {
+              "node_id": "node_d",
+              "name": "fixture.table_d",
+              "title": "关联甲",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_f": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_f",
+        "name": "fixture.table_f",
+        "title": "上游输入",
+        "object_type": "table",
+        "basis": "direct"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {
+        "stage": "upstream",
+        "basis": "direct"
+      },
+      "business_definition": "上游输入的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [
+        {
+          "edge_id": "edge_fg",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_g",
+              "name": "fixture.table_g",
+              "title": "中间加工",
+              "object_type": "table",
+              "basis": "direct"
+            }
+          ]
+        }
+      ],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_g": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_g",
+        "name": "fixture.table_g",
+        "title": "中间加工",
+        "object_type": "table",
+        "basis": "direct"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {
+        "stage": "intermediate",
+        "basis": "direct"
+      },
+      "business_definition": "中间加工的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [
+        {
+          "edge_id": "edge_fg",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_f",
+              "name": "fixture.table_f",
+              "title": "上游输入",
+              "object_type": "table",
+              "basis": "direct"
+            }
+          ]
+        }
+      ],
+      "downstream": [
+        {
+          "edge_id": "edge_gh",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_h",
+              "name": "fixture.table_h",
+              "title": "最终结果",
+              "object_type": "table",
+              "basis": "direct"
+            }
+          ]
+        }
+      ],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_h": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_h",
+        "name": "fixture.table_h",
+        "title": "最终结果",
+        "object_type": "table",
+        "basis": "direct"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {
+        "stage": "result",
+        "basis": "direct"
+      },
+      "business_definition": "最终结果的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 2,
+          "offset": 0,
+          "limit": 20,
+          "returned": 2,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [
+        {
+          "edge_id": "edge_gh",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_g",
+              "name": "fixture.table_g",
+              "title": "中间加工",
+              "object_type": "table",
+              "basis": "direct"
+            }
+          ]
+        },
+        {
+          "edge_id": "edge_ih",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_i",
+              "name": "fixture.table_i",
+              "title": "晚消费维表",
+              "object_type": "table",
+              "basis": "direct"
+            }
+          ]
+        }
+      ],
+      "downstream": [],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_i": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_i",
+        "name": "fixture.table_i",
+        "title": "晚消费维表",
+        "object_type": "table",
+        "basis": "direct"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {
+        "stage": "reference",
+        "basis": "direct"
+      },
+      "business_definition": "晚消费维表的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [
+        {
+          "edge_id": "edge_ih",
+          "kind": "lineage",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_h",
+              "name": "fixture.table_h",
+              "title": "最终结果",
+              "object_type": "table",
+              "basis": "direct"
+            }
+          ]
+        }
+      ],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_j": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_j",
+        "name": "fixture.table_j",
+        "title": "孤立未知",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "孤立未知的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_k": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_k",
+        "name": "fixture.table_k",
+        "title": "关联独立甲",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "关联独立甲的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [],
+      "associations": [
+        {
+          "edge_id": "edge_group",
+          "kind": "association",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_l",
+              "name": "fixture.table_l",
+              "title": "关联独立乙",
+              "object_type": "table",
+              "basis": "unknown"
+            },
+            {
+              "node_id": "node_m",
+              "name": "fixture.table_m",
+              "title": "关联独立丙",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_l": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_l",
+        "name": "fixture.table_l",
+        "title": "关联独立乙",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "关联独立乙的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [],
+      "associations": [
+        {
+          "edge_id": "edge_group",
+          "kind": "association",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_k",
+              "name": "fixture.table_k",
+              "title": "关联独立甲",
+              "object_type": "table",
+              "basis": "unknown"
+            },
+            {
+              "node_id": "node_m",
+              "name": "fixture.table_m",
+              "title": "关联独立丙",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_m": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_m",
+        "name": "fixture.table_m",
+        "title": "关联独立丙",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "关联独立丙的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 1,
+          "offset": 0,
+          "limit": 20,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [],
+      "associations": [
+        {
+          "edge_id": "edge_group",
+          "kind": "association",
+          "summary": "",
+          "basis": "unknown",
+          "nodes": [
+            {
+              "node_id": "node_k",
+              "name": "fixture.table_k",
+              "title": "关联独立甲",
+              "object_type": "table",
+              "basis": "unknown"
+            },
+            {
+              "node_id": "node_l",
+              "name": "fixture.table_l",
+              "title": "关联独立乙",
+              "object_type": "table",
+              "basis": "unknown"
+            }
+          ]
+        }
+      ],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_n": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_n",
+        "name": "fixture.table_n",
+        "title": "旧布局来源",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "旧布局来源的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "node_o": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "node",
+      "identity": {
+        "node_id": "node_o",
+        "name": "fixture.table_o",
+        "title": "未来布局来源",
+        "object_type": "table",
+        "basis": "unknown"
+      },
+      "domain_ids": [
+        "dom_synthetic"
+      ],
+      "position": {},
+      "business_definition": "未来布局来源的合成定义，仅用于前端拓扑验收。",
+      "pages": {
+        "variant_assertions": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "physical_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "time_variants": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "fields": {
+          "total": 1,
+          "offset": 0,
+          "limit": 100,
+          "returned": 1,
+          "partial": false,
+          "next_query": null
+        },
+        "upstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "downstream": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "associations": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "claims": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "variant_assertions": [],
+      "schemas": [
+        "fixture"
+      ],
+      "physical_variants": [],
+      "time_variants": [],
+      "fields": [
+        {
+          "field_id": "id",
+          "name": "id",
+          "data_type": "unknown",
+          "meaning": "",
+          "basis": "unknown"
+        }
+      ],
+      "upstream": [],
+      "downstream": [],
+      "associations": [],
+      "linked_texts": [],
+      "claims": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    }
+  },
+  "edges": {
+    "edge_ab": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_ab",
+      "kind": "lineage",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_a",
+          "name": "fixture.table_a",
+          "title": "环路甲",
+          "object_type": "table",
+          "basis": "unknown"
+        },
+        {
+          "node_id": "node_b",
+          "name": "fixture.table_b",
+          "title": "环路乙",
+          "object_type": "table",
+          "basis": "unknown"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "edge_ba": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_ba",
+      "kind": "lineage",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_b",
+          "name": "fixture.table_b",
+          "title": "环路乙",
+          "object_type": "table",
+          "basis": "unknown"
+        },
+        {
+          "node_id": "node_a",
+          "name": "fixture.table_a",
+          "title": "环路甲",
+          "object_type": "table",
+          "basis": "unknown"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "edge_aa": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_aa",
+      "kind": "lineage",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_a",
+          "name": "fixture.table_a",
+          "title": "环路甲",
+          "object_type": "table",
+          "basis": "unknown"
+        },
+        {
+          "node_id": "node_a",
+          "name": "fixture.table_a",
+          "title": "环路甲",
+          "object_type": "table",
+          "basis": "unknown"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "edge_cc": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_cc",
+      "kind": "lineage",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_c",
+          "name": "fixture.table_c",
+          "title": "独立自环",
+          "object_type": "table",
+          "basis": "unknown"
+        },
+        {
+          "node_id": "node_c",
+          "name": "fixture.table_c",
+          "title": "独立自环",
+          "object_type": "table",
+          "basis": "unknown"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "edge_fg": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_fg",
+      "kind": "lineage",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_f",
+          "name": "fixture.table_f",
+          "title": "上游输入",
+          "object_type": "table",
+          "basis": "direct"
+        },
+        {
+          "node_id": "node_g",
+          "name": "fixture.table_g",
+          "title": "中间加工",
+          "object_type": "table",
+          "basis": "direct"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "edge_gh": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_gh",
+      "kind": "lineage",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_g",
+          "name": "fixture.table_g",
+          "title": "中间加工",
+          "object_type": "table",
+          "basis": "direct"
+        },
+        {
+          "node_id": "node_h",
+          "name": "fixture.table_h",
+          "title": "最终结果",
+          "object_type": "table",
+          "basis": "direct"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "edge_ih": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_ih",
+      "kind": "lineage",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_i",
+          "name": "fixture.table_i",
+          "title": "晚消费维表",
+          "object_type": "table",
+          "basis": "direct"
+        },
+        {
+          "node_id": "node_h",
+          "name": "fixture.table_h",
+          "title": "最终结果",
+          "object_type": "table",
+          "basis": "direct"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "edge_anchor": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_anchor",
+      "kind": "association",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_b",
+          "name": "fixture.table_b",
+          "title": "环路乙",
+          "object_type": "table",
+          "basis": "unknown"
+        },
+        {
+          "node_id": "node_d",
+          "name": "fixture.table_d",
+          "title": "关联甲",
+          "object_type": "table",
+          "basis": "unknown"
+        },
+        {
+          "node_id": "node_e",
+          "name": "fixture.table_e",
+          "title": "关联乙",
+          "object_type": "table",
+          "basis": "unknown"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    },
+    "edge_group": {
+      "projection_version": "delivery-projection/1",
+      "catalog_id": "synthetic",
+      "catalog_fingerprint": "effa2b2a182a5dfae5027bc2f8e2f1dc15fbf32771e542aa2dd6df1530fe222c",
+      "asset_kind": "edge",
+      "edge_id": "edge_group",
+      "kind": "association",
+      "summary": "",
+      "basis": "unknown",
+      "nodes": [
+        {
+          "node_id": "node_k",
+          "name": "fixture.table_k",
+          "title": "关联独立甲",
+          "object_type": "table",
+          "basis": "unknown"
+        },
+        {
+          "node_id": "node_l",
+          "name": "fixture.table_l",
+          "title": "关联独立乙",
+          "object_type": "table",
+          "basis": "unknown"
+        },
+        {
+          "node_id": "node_m",
+          "name": "fixture.table_m",
+          "title": "关联独立丙",
+          "object_type": "table",
+          "basis": "unknown"
+        }
+      ],
+      "pages": {
+        "field_mappings": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "linked_texts": {
+          "total": 0,
+          "offset": 0,
+          "limit": 100,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        },
+        "provenance": {
+          "total": 0,
+          "offset": 0,
+          "limit": 20,
+          "returned": 0,
+          "partial": false,
+          "next_query": null
+        }
+      },
+      "field_mappings": [],
+      "linked_texts": [],
+      "provenance": {
+        "reference_count": 0,
+        "source_version_count": 0,
+        "sources": []
+      }
+    }
+  }
+}

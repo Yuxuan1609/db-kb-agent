@@ -1,0 +1,5 @@
+packages:
+  - package_id: pkg_settlement_demo
+    title: 仓储计费与月度对账合成材料包
+    description: 仅用于多 Catalog 演示的虚构材料包，不包含真实业务数据。
+    material_root: materials

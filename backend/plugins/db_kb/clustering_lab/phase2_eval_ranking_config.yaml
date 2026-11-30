@@ -1,0 +1,146 @@
+# Phase 2 Shard Evaluation & Multi-Variant Ranking Configuration (v1)
+# Calibrated against Phase 1 empirical facts on frozen pack `relation_profile_shard_task_pack_v1` (r3).
+# All thresholds and comfort zones are externalized here for Phase 3 sensitivity tuning.
+
+schema_version: "phase2-eval-ranking-config-1"
+evaluation_config_version: "2.3"
+
+# ---------------------------------------------------------------------------
+# 1. Hard Gates (Validity Filters — failing any gate disqualifies a variant)
+# ---------------------------------------------------------------------------
+hard_gates:
+  max_core_shards: 50
+  reject_single_giant_cluster: true
+  reject_all_singleton_clusters: true
+  # Active transformation core tables (112 of 123 in frozen case; 11 ddl_or_config_only are optional)
+  min_active_core_coverage_ratio: 0.95
+  # Primary outcome anchors (38 in frozen case) and internal chain nodes (6 in frozen case)
+  require_unique_owner_for_primary_anchors: true
+  # Maximum allowed core-table overlap ratio across shards (for shared stage/mart tables)
+  max_shared_core_table_ratio: 0.25
+  # Provenance & schema alignment integrity
+  require_evidence_locator_integrity: true
+
+# ---------------------------------------------------------------------------
+# 2. Dimension D1: Intra-Shard Directed Dataflow Graph Clarity (单 Shard 内部数据流向图清晰度)
+# ---------------------------------------------------------------------------
+dataflow_graph_clarity:
+  # Sub-metrics combined via rank or within-dimension weights
+  weights:
+    anchor_convergence_ratio: 0.35      # Fraction of active tables in shard having a directed path to shard's outcome anchor(s)
+    internal_step_closure_ratio: 0.30   # Fraction of internal_chain_node & intra_file_step_edges kept intact inside the same shard
+    non_hub_connectedness: 0.20         # Weakly connected component concentration after removing global_hub_upstream tables
+    dag_acyclicity_score: 0.15          # 1.0 - (feedback_arc_edges / max(1, internal_lineage_edges))
+  thresholds:
+    produced_hub_reader_floor: 8
+    max_outcome_anchors_per_shard_comfort: 4   # Shards merging >4 unrelated terminal anchors receive a sink-dilution penalty
+    sink_dilution_penalty_slope: 0.15
+
+# ---------------------------------------------------------------------------
+# 3. Dimension D2: Inter-Shard Boundary & Interface Clarity (跨 Shard 边界与接口清晰度)
+# ---------------------------------------------------------------------------
+boundary_interface_clarity:
+  weights:
+    weighted_lineage_cut_cleanliness: 0.40     # 1.0 - (unexpected_internal_cut_edges / total_active_lineage_edges)
+    interface_table_explicitness: 0.35         # Cross-shard dependencies mediated via stage_interface_anchor or shared_outcome_or_mart_anchor
+    quotient_dag_acyclicity: 0.25              # 1.0 - (bidirectional_shard_pairs / total_connected_shard_pairs)
+  exempt_from_cut_penalty_tiers:
+    - "global_hub_upstream"
+    - "domain_specific_upstream"
+    - "shared_outcome_or_mart_anchor"
+    - "stage_interface_anchor"
+
+# ---------------------------------------------------------------------------
+# 4. Dimension D3: Workload Balance & Inter-Shard Duplication Soft Penalty (规模平衡与重复度软指标)
+# ---------------------------------------------------------------------------
+size_and_duplication_soft_metrics:
+  # 4A. Shard Count Comfort Zone (calibrated on 112 active core tables & 38 primary + 17 shared outcome anchors)
+  shard_count_comfort_zone:
+    min_shards: 10
+    target_range: [12, 28]
+    max_shards: 38
+
+  # 4B. Per-Shard Size Comfort Zone (soft hinge penalty outside [min_comfort, max_comfort])
+  per_shard_active_core_tables:
+    min_comfort: 2
+    max_comfort: 15
+    hard_cap_warning: 25
+  per_shard_transformation_logical_units:
+    min_comfort: 3
+    max_comfort: 65
+    hard_cap_warning: 110
+  per_shard_evidence_chars:
+    min_comfort: 1500
+    max_comfort: 120000
+    hard_cap_warning: 200000
+
+  # 4C. Singleton & Giant Tail Soft Thresholds
+  tail_distribution:
+    # Only count singletons among tables that are NOT standalone primary outcome anchors with zero core upstreams
+    max_non_anchor_singleton_ratio_comfort: 0.15
+    max_largest_shard_core_share_comfort: 0.18
+    max_gini_coefficient_comfort: 0.48
+
+  # 4D. Inter-Shard Duplication Comfort Zone & Penalty Curve
+  duplication_policy:
+    # Core transformation logical units (900 units in frozen case): strict duplication tolerance
+    transformation_logical_unit_dup_comfort_max: 0.15
+    transformation_logical_unit_dup_penalty_power: 1.5
+    # Whole script family duplication (legacy compatibility metric; 25.7% families span 2 scenarios in ref pack)
+    script_family_dup_comfort_max: 0.28
+    # Specific-scenario document duplication (excluding global/cross-cutting docs)
+    specific_document_dup_comfort_max: 0.30
+    # Unit types exempt from duplication penalty (can be attached read-only to multiple shards)
+    exempt_sql_logical_unit_types:
+      - "ddl_definition"
+      - "routine_definition"
+      - "query_or_check"
+
+# ---------------------------------------------------------------------------
+# 5. Dimension D4: Extrinsic Calibration & Reference Alignment (可选外部校准维度)
+#    NOTE: D4 is strictly OPTIONAL and benchmark-specific (only active when manual
+#    pair judgments or the `To-send-整理成果` reference pack are supplied).
+#    In general domains without pre-existing reference packs, D4 is automatically
+#    skipped and Ranking re-normalizes across intrinsic dimensions D1, D2, and D3.
+# ---------------------------------------------------------------------------
+concordance_and_robustness:
+  optional_extrinsic_dimension: true
+  fallback_when_absent: "renormalize_intrinsic_dimensions_D1_D2_D3"
+  pilot_pair_judgments:
+    enforce_hard_gate_when_present: false
+    min_concordance_comfort: 0.70
+    weight_in_d4: 0.45
+  external_reference_alignment:
+    # Computed ONLY in audit/evaluation layer; never leaked into features
+    use_specific_business_scenarios_only: true   # Filter to dim1 codes 05..18
+    use_core_processing_stages_only: true        # Filter to dim2 codes 01..13
+    weight_business_scenario_purity_nmi: 0.35
+    weight_processing_stage_cohesion: 0.20
+
+# ---------------------------------------------------------------------------
+# 6. Multi-Algorithm & Variant Ranking Protocol (多算法及变体 Ranking 规则)
+# ---------------------------------------------------------------------------
+ranking_protocol:
+  method: "pareto_plus_borda_median_rank"
+  # Subsystem Registry: each dimension D1-D4 is implemented as an independent
+  # pluggable DimensionEvaluator module under `plugins/db_kb/clustering_lab/evaluators/`.
+  enabled_evaluators:
+    - "D1_dataflow_clarity"
+    - "D2_boundary_interface"
+    - "D3_balance_and_duplication"
+    - "D4_concordance_and_reference"   # Auto-skipped when no judgments/reference pack in context
+  tie_tolerance_epsilon: 0.015
+  dimension_rank_weights:
+    D1_dataflow_clarity: 0.35
+    D2_boundary_interface: 0.25
+    D3_balance_and_duplication: 0.25
+    D4_concordance_and_reference: 0.15
+  intrinsic_only_rank_weights:
+    D1_dataflow_clarity: 0.4118
+    D2_boundary_interface: 0.2941
+    D3_balance_and_duplication: 0.2941
+  selection_tie_breakers:
+    - "pareto_tier"
+    - "weighted_borda_rank"
+    - "worst_dimension_rank"
+    - "lower_transformation_unit_duplication"

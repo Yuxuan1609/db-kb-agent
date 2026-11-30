@@ -1,0 +1,14 @@
+snapshot_id: snap_demo_2026_10_24_rebuild_v2
+package_id: pkg_dispatch_demo
+captured_at: "2026-10-24"
+versions:
+  - source_version_id: src_rebuild_v2
+    sha256: 5f147072e9e4f3c848d0da7b9efca31ffb4f2942d29edc9aa5125636353f0d83
+    availability: original
+    media_type: text/plain
+    supersedes: src_rebuild_v1
+items:
+  - source_item_id: item_rebuild_v2
+    source_version_id: src_rebuild_v2
+    occurrences:
+      - path: materials/rebuild_snapshot_v2.sql

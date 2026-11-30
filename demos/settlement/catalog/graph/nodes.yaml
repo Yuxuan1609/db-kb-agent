@@ -1,0 +1,178 @@
+nodes:
+  - node_id: node_storage_event
+    title: 仓储作业计费事件表
+    basis: direct
+    business_definition: 记录客户货物在仓库内的堆存与出入库计费事件明细，作为月度仓储费结算的原始计量源表。
+    effect_outlook:
+      text: 若作业系统延迟上报跨月边界事件，将按 event_time 自然月切分规则顺延或漏算当月仓租。
+      basis: inferred
+    position:
+      stage: upstream
+      basis: direct
+      note: 仓储作业计费事件明细，由作业执行系统同步写入，无上游模型。
+    object:
+      type: table
+      environment: demo
+      catalog: billing
+      schema: billing
+      name: storage_event
+      fully_qualified_name: billing.storage_event
+    domain_ids: [billing, audit]
+    fields:
+      - field_id: event_id
+        name: event_id
+        data_type: BIGINT
+        nullable: false
+        role: primary_key
+        basis: verified
+        usage_note: 计费事件唯一主键，支持幂等重算与审计回溯。
+      - field_id: customer_id
+        name: customer_id
+        data_type: VARCHAR(32)
+        nullable: false
+        role: dimension_key
+        basis: direct
+        usage_note: 客户结算主体编码，常规结算账单聚合维度。
+      - field_id: warehouse_id
+        name: warehouse_id
+        data_type: VARCHAR(32)
+        nullable: false
+        role: dimension_key
+        basis: direct
+        usage_note: 逻辑外键关联 billing.rate_card.warehouse_id。
+      - field_id: cargo_type
+        name: cargo_type
+        data_type: VARCHAR(20)
+        nullable: false
+        basis: direct
+        usage_note: 货物温层/危化类型，与 warehouse_id 共同决定适用阶梯费率。
+      - field_id: volume_cbm
+        name: volume_cbm
+        data_type: DECIMAL(10,2)
+        nullable: false
+        role: metric
+        basis: direct
+        usage_note: 单次计费事件核定体积（立方米），常规过滤需排除小于等于 0 的冲正异常记录。
+      - field_id: event_time
+        name: event_time
+        data_type: TIMESTAMP
+        nullable: false
+        basis: direct
+        usage_note: 计费事件发生时间戳，按月截断生成结算账期。
+    evidence:
+      - source_version_id: src_billing_ddl
+        locator:
+          lines: [2, 10]
+    extensions:
+      synthetic_demo:
+        note: 虚构仓储作业计费事件表，仅用于结构与跨库演示。
+
+  - node_id: node_rate_card
+    title: 仓租阶梯费率维表
+    basis: verified
+    position:
+      stage: reference
+      basis: verified
+      note: 经业务核实的仓租阶梯费率维表，仅作为关联维表使用，无血缘产出边。
+    object:
+      type: table
+      environment: demo
+      catalog: billing
+      schema: billing
+      name: rate_card
+      fully_qualified_name: billing.rate_card
+    domain_ids: [billing, audit]
+    fields:
+      - field_id: rate_id
+        name: rate_id
+        data_type: BIGINT
+        nullable: false
+        role: primary_key
+        basis: verified
+      - field_id: warehouse_id
+        name: warehouse_id
+        data_type: VARCHAR(32)
+        nullable: false
+        role: dimension_key
+        basis: direct
+      - field_id: cargo_type
+        name: cargo_type
+        data_type: VARCHAR(20)
+        nullable: false
+        basis: direct
+      - field_id: unit_price
+        name: unit_price
+        data_type: DECIMAL(10,4)
+        nullable: false
+        basis: verified
+      - field_id: tier_min_cbm
+        name: tier_min_cbm
+        data_type: DECIMAL(10,2)
+        nullable: false
+        basis: direct
+    evidence:
+      - source_version_id: src_billing_ddl
+        locator:
+          lines: [12, 19]
+    extensions:
+      synthetic_demo:
+        note: 虚构费率维表，仅用于结构与跨库演示。
+
+  - node_id: node_monthly_invoice
+    title: 月度仓储结算单结果表
+    basis: direct
+    position:
+      stage: result
+      basis: direct
+      note: 月度结算计算生成的仓储计费账单结果表。
+    object:
+      type: table
+      environment: demo
+      catalog: billing
+      schema: billing
+      name: monthly_invoice
+      fully_qualified_name: billing.monthly_invoice
+    domain_ids: [billing, audit]
+    fields:
+      - field_id: invoice_id
+        name: invoice_id
+        data_type: VARCHAR(64)
+        nullable: false
+        role: primary_key
+        basis: direct
+      - field_id: customer_id
+        name: customer_id
+        data_type: VARCHAR(32)
+        nullable: false
+        role: dimension_key
+        basis: direct
+      - field_id: billing_month
+        name: billing_month
+        data_type: DATE
+        nullable: false
+        role: dimension_key
+        basis: direct
+      - field_id: storage_fee
+        name: storage_fee
+        data_type: DECIMAL(12,2)
+        nullable: false
+        role: metric
+        basis: direct
+      - field_id: total_volume_cbm
+        name: total_volume_cbm
+        data_type: DECIMAL(12,2)
+        nullable: false
+        role: metric
+        basis: direct
+      - field_id: status
+        name: status
+        data_type: VARCHAR(20)
+        nullable: false
+        basis: verified
+    evidence:
+      - source_version_id: src_billing_ddl
+        locator:
+          lines: [21, 29]
+    extensions:
+      synthetic_demo:
+        note: 虚构账单结果表，仅用于结构与跨库演示。

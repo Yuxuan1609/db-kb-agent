@@ -1,0 +1,53 @@
+edges:
+  - edge_id: edge_event_invoice
+    kind: lineage
+    from_node_id: node_storage_event
+    to_node_id: node_monthly_invoice
+    transformation_id: calc-monthly-invoice
+    basis: direct
+    summary: 月度结算脚本汇总仓储作业事件生成月度结算账单
+    field_mappings:
+      - from_field: node_storage_event.customer_id
+        to_field: node_monthly_invoice.customer_id
+        basis: direct
+      - from_field: node_storage_event.volume_cbm
+        to_field: node_monthly_invoice.total_volume_cbm
+        basis: direct
+    evidence:
+      - source_version_id: src_calc_invoice_sql
+        locator:
+          lines: [5, 27]
+
+  - edge_id: edge_invoice_adjustment
+    kind: lineage
+    from_node_id: node_monthly_invoice
+    to_node_id: node_storage_event
+    transformation_id: invoice-adjustment-sync
+    basis: inferred
+    summary: 月度结算对账差异冲正流水反向回写计费事件明细表，形成闭环调整血缘
+    field_mappings:
+      - from_field: node_monthly_invoice.invoice_id
+        to_field: node_storage_event.customer_id
+        basis: inferred
+      - from_field: node_monthly_invoice.storage_fee
+        to_field: node_storage_event.volume_cbm
+        basis: inferred
+    evidence:
+      - source_version_id: src_calc_invoice_sql
+        locator:
+          lines: [20, 26]
+
+  - edge_id: edge_event_rate
+    kind: association
+    node_ids: [node_storage_event, node_rate_card]
+    join_keys:
+      - node_storage_event.warehouse_id
+      - node_rate_card.warehouse_id
+    cardinality: N:1
+    basis: inferred
+    basis_detail: inferred_from_join
+    summary: 月度结算计算中按仓库与货物类型关联计费阶梯费率
+    evidence:
+      - source_version_id: src_calc_invoice_sql
+        locator:
+          lines: [21, 23]

@@ -1,0 +1,8 @@
+# Business phase defaults; provider is the catalog_generation host role in config.yaml.
+catalog_builder:
+  generation_role: catalog_generation
+  clustering_algorithm: macro_workload
+  dispatch_rounds: 2
+  post_shard_route: direct
+  post_shard_workers: 2
+  request_timeout_seconds: 180

@@ -1,0 +1,66 @@
+edges:
+  - edge_id: edge_shipment_daily_dispatch
+    kind: lineage
+    from_node_id: node_shipment
+    to_node_id: node_daily_dispatch
+    transformation_id: rebuild-daily
+    basis: direct
+    summary: 按发运日与仓库汇总发运单写入日报结果表
+    effect_outlook:
+      text: v1 与 v2 脚本对 status 的过滤范围不一致（是否包含 RETURNED），直接影响目标表 dispatch_count。
+      basis: conflict
+    field_mappings:
+      - from_field: node_shipment.warehouse_id
+        to_field: node_daily_dispatch.warehouse_id
+        basis: direct
+        note: 仓库维度直传映射
+      - from_field: node_shipment.shipped_at
+        to_field: node_daily_dispatch.snapshot_day
+        basis: pending
+        note: 按日截断映射为统计日期，受 shipped_at 时区未确认影响
+      - from_field: node_shipment.status
+        to_field: node_daily_dispatch.dispatch_count
+        basis: conflict
+        note: 状态过滤后条件计数汇总，v1/v2 脚本与交接文档口径冲突
+    evidence:
+      - source_version_id: src_rebuild_v1
+        locator:
+          lines: [2, 14]
+      - source_version_id: src_rebuild_v2
+        locator:
+          lines: [2, 5]
+  - edge_id: edge_calendar_daily_dispatch
+    kind: lineage
+    from_node_id: node_warehouse_calendar
+    to_node_id: node_daily_dispatch
+    transformation_id: rebuild-daily
+    basis: verified
+    summary: v2 脚本关联仓库日历过滤工作日后汇总写入日报结果表
+    field_mappings:
+      - from_field: node_warehouse_calendar.calendar_day
+        to_field: node_daily_dispatch.snapshot_day
+        basis: verified
+      - from_field: node_warehouse_calendar.warehouse_id
+        to_field: node_daily_dispatch.warehouse_id
+        basis: direct
+    evidence:
+      - source_version_id: src_rebuild_v2
+        locator:
+          lines: [11, 13]
+      - source_version_id: src_rebuild_v2
+        locator:
+          lines: [17, 17]
+  - edge_id: edge_shipment_calendar
+    kind: association
+    node_ids: [node_shipment, node_warehouse_calendar]
+    join_keys:
+      - node_shipment.warehouse_id
+      - node_warehouse_calendar.warehouse_id
+    cardinality: unknown
+    basis: inferred
+    basis_detail: inferred_from_join
+    summary: 仅由 v2 脚本中的 JOIN 推断仓库与发运日期关联，基数未知
+    evidence:
+      - source_version_id: src_rebuild_v2
+        locator:
+          lines: [11, 13]

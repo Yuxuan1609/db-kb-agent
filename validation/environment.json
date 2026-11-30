@@ -1,0 +1,22 @@
+{
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "win32",
+  "source_commit": "175276303d76d3abed416068d6707c68b366084b",
+  "packaged_at_date": "2026-11-16",
+  "node": "v24.15.0",
+  "npm": "11.12.1",
+  "runtime_dependencies": {
+    "openai": "2.41.1",
+    "httpx": "0.28.1",
+    "PyYAML": "6.0.2",
+    "jsonschema": "4.23.0",
+    "fastapi": "0.136.3",
+    "pydantic": "2.13.4",
+    "uvicorn": "0.52.3",
+    "pyparsing": "3.3.2",
+    "lxml": "6.1.1",
+    "pypdf": "6.21.2",
+    "pytest": "9.1.1"
+  },
+  "resolved_lock": "requirements-lock-win-py313.txt"
+}

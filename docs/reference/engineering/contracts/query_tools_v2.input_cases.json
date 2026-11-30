@@ -1,0 +1,767 @@
+{
+  "description": "Canonical schema examples only, using synthetic identities. semantic_expectation and adapter_expectation describe future checks and are not assertions proved by schema validation. Runtime tests must also reject integral JSON floats for integer parameters, using the existing strict validator.",
+  "cases": [
+    {
+      "id": "inspect_default_outline",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "script_example"
+          ]
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "inspect_mixed_version_selectors",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "script_example",
+            "scriptver_example"
+          ],
+          "construct_types": [
+            "window_dedup",
+            "filter_where"
+          ],
+          "target_field": "rn",
+          "allow_partial_matches": false,
+          "max_output_chars": 48000
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "inspect_target_auto_or_anchor",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "target_node": "app.result_202611"
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "inspect_match_continuation_keeps_anchor",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "scriptver_example"
+          ],
+          "target_node": "app.result",
+          "document_offset": 0,
+          "match_offset": 20,
+          "expected_catalog_fingerprint": "fp_example"
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "inspect_outline_100",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "script_example"
+          ],
+          "max_matches_per_script": 100
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "inspect_explicit_outline_100",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "script_example"
+          ],
+          "target_node": "app.result",
+          "construct_types": [
+            "step_outline"
+          ],
+          "max_matches_per_script": 100
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "inspect_no_selector",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "construct_types": [
+            "join_relation"
+          ]
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_six_selectors",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6"
+          ]
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_empty_constructs",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "s1"
+          ],
+          "construct_types": []
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_invalid_construct",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "s1"
+          ],
+          "construct_types": [
+            "regex_scan"
+          ]
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_non_outline_over_50",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "s1"
+          ],
+          "construct_types": [
+            "window_dedup"
+          ],
+          "max_matches_per_script": 51
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_implicit_filtered_over_50",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "target_node": "app.result",
+          "max_matches_per_script": 51
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_match_without_scripts",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "target_node": "app.result",
+          "match_offset": 1
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_match_across_two_documents",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "v1",
+            "v2"
+          ],
+          "match_offset": 1
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_match_and_document_offsets",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "v1"
+          ],
+          "document_offset": 5,
+          "match_offset": 1
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_bool_offset",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "v1"
+          ],
+          "document_offset": true
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "inspect_unregistered_selector",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "unknown_script"
+          ]
+        }
+      },
+      "schema_valid": true,
+      "semantic_expectation": "unknown_identity if this selector is not registered"
+    },
+    {
+      "id": "inspect_script_id_match_cursor",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "scripts": [
+            "script_example"
+          ],
+          "match_offset": 1
+        }
+      },
+      "schema_valid": true,
+      "semantic_expectation": "invalid_cursor: match_offset requires an explicit registered version_id, even if the script currently has one version"
+    },
+    {
+      "id": "inspect_legacy_read_not_canonical",
+      "request": {
+        "tool": "db_kb_inspect_script",
+        "arguments": {
+          "script_id": "script_example",
+          "start_line": 12
+        }
+      },
+      "schema_valid": false,
+      "adapter_expectation": "Registration compatibility schema accepts known legacy fields and their types; adapter returns legacy_read_parameters with registered read_file/grep recovery before canonical validation."
+    },
+    {
+      "id": "search_default_regex",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "意向.*接听|rt_tiao"
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "search_literal_phrase",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "外呼 意向",
+          "query_mode": "literal",
+          "context_lines": 0
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "search_scoped_page",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "rn = 1",
+          "domain_ids": [
+            "domain_a",
+            "domain_b"
+          ],
+          "asset_kinds": [
+            "script"
+          ],
+          "search_scopes": [
+            "script_code"
+          ],
+          "offset": 20,
+          "limit": 20
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "search_single_asset_continuation",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "ROW_NUMBER",
+          "asset_ref": {
+            "kind": "script",
+            "id": "script_example"
+          },
+          "match_offset": 3,
+          "offset": 0,
+          "limit": 1
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "search_legacy_text_kind_canonical",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "运行",
+          "asset_kinds": [
+            "text"
+          ],
+          "text_kinds": [
+            "runbook"
+          ]
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "search_invalid_regex_is_literal_fallback",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "("
+        }
+      },
+      "schema_valid": true,
+      "semantic_expectation": "Pattern compilation records compile_fallback=true and literal matching; not invalid_arguments."
+    },
+    {
+      "id": "search_scope_mismatch",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "x",
+          "asset_kinds": [
+            "domain"
+          ],
+          "search_scopes": [
+            "script_code"
+          ]
+        }
+      },
+      "schema_valid": true,
+      "semantic_expectation": "invalid_arguments: selected asset kinds have no applicable search scope"
+    },
+    {
+      "id": "search_empty_query",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": ""
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "search_query_too_long",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "search_unknown_path",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "x",
+          "path": "C:/external/file.sql"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "search_match_without_asset_ref",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "x",
+          "match_offset": 0
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "search_asset_ref_wrong_page",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "x",
+          "asset_ref": {
+            "kind": "node",
+            "id": "n1"
+          },
+          "limit": 20
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "search_bool_limit",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "x",
+          "limit": true
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "search_budget_too_small",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "x",
+          "max_output_chars": 1999
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "search_budget_too_large",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "x",
+          "max_output_chars": 48001
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "search_unknown_role",
+      "request": {
+        "tool": "db_kb_search",
+        "arguments": {
+          "query": "x",
+          "role_filter": "admin"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_default_neighborhood",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ]
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "lineage_zero_hops",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "max_hops": 0
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "lineage_between",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a",
+            "node_b"
+          ],
+          "direction": "between"
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "lineage_exact_explicit_destination",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "to_target": "node_b",
+          "mode": "exact_trace",
+          "source_field": "f_a",
+          "target_field": "f_b"
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "lineage_exact_two_targets",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a",
+            "node_b"
+          ],
+          "mode": "exact_trace"
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "lineage_exact_evidence_continuation",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "to_target": "node_b",
+          "mode": "exact_trace",
+          "section": "evidence",
+          "offset": 50,
+          "limit": 50
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "lineage_steps",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "section": "steps",
+          "pipeline_id": "pipeline_example"
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "lineage_regex_highlight",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "field_filter": "cust_id|client_id"
+        }
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "lineage_distinct_physical_dates",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "app.daily_20261108",
+            "app.daily_20261109"
+          ],
+          "mode": "exact_trace"
+        }
+      },
+      "schema_valid": true,
+      "semantic_expectation": "Retain two physical seed constraints even if both resolve to one node_id; unknown if trace cannot bind physical endpoints."
+    },
+    {
+      "id": "lineage_invalid_calendar_suffix",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "app.daily_20261399"
+          ]
+        }
+      },
+      "schema_valid": true,
+      "semantic_expectation": "Do not use this invalid calendar suffix for date generalization; unknown_identity unless the literal name itself is registered."
+    },
+    {
+      "id": "lineage_missing_targets",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "direction": "both"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_between_one_target",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "direction": "between"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_exact_missing_destination",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "mode": "exact_trace"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_exact_three_targets",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a",
+            "node_b",
+            "node_c"
+          ],
+          "mode": "exact_trace"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_exact_two_plus_destination",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a",
+            "node_b"
+          ],
+          "to_target": "node_c",
+          "mode": "exact_trace"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_endpoint_fields_in_logical_mode",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "to_target": "node_b",
+          "source_field": "f_a"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_steps_without_pipeline",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "section": "steps"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_trace_details_in_logical_mode",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a",
+            "node_b"
+          ],
+          "section": "diagnostics"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_hops_too_high",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "max_hops": 6
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_unknown_parameter",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "node_a"
+          ],
+          "physical_name": "app.daily_20261108"
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "lineage_pair_status_paging",
+      "request": {
+        "tool": "db_kb_get_lineage_context",
+        "arguments": {
+          "targets": [
+            "n1",
+            "n2",
+            "n3",
+            "n4",
+            "n5"
+          ],
+          "section": "pairs",
+          "offset": 0,
+          "limit": 5
+        }
+      },
+      "schema_valid": true
+    }
+  ]
+}

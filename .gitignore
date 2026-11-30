@@ -1,0 +1,32 @@
+# Runtime & local secrets (never commit)
+runtime/
+.env
+config.yaml
+data/
+logs/
+runs/
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+/.pytest_*/
+*.db
+*.sqlite3
+
+# Frontend dev & build scratch
+frontend/app/node_modules/
+frontend/app/dist/
+frontend/app/*.tsbuildinfo
+frontend/app/playwright-report/
+frontend/app/test-results/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.lnk
+.tmp-*
