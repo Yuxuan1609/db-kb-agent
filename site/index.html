@@ -243,6 +243,11 @@
             </div>
           </article>
         </div>
+
+        <div class="callout-note" role="note">
+          <span class="callout-note-badge">VS GREP / RAG</span>
+          <div data-i18n-html="why.noteGrepRag"><strong>相较于只读 <code>grep</code> 式 Agent 探索或传统分块 RAG</strong>：在数据生成与 ETL 加工梳理的真实使用场景中，由于知识图谱完整保留了逻辑实体、跨脚本有向血缘与管道边界，对<strong>数据上下游关系与整体加工过程</strong>的理解与梳理显著更为优秀。</div>
+        </div>
       </div>
     </section>
 
@@ -496,6 +501,11 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="callout-note" role="note">
+          <span class="callout-note-badge">OPTIONAL RUNTIME</span>
+          <div data-i18n-html="arch.noteOptional"><strong>内置轻量化 Agent Runtime 为可选项</strong>：<code>host/</code> 提供的单层 <code>L1 + custom_subagent</code> 运行时用于开箱即用，但并非强绑定；<code>db_kb</code> 与 <code>catalog_builder</code> 的工具契约、投影视图及 HTTP 接口均可<strong>部分或完全植入第三方 Agent 框架</strong>（如 Codex、自研编排器或企业工作台）。</div>
         </div>
 
         <!-- 3-Column Asset Model -->

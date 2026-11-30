@@ -1594,8 +1594,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6430,
-      "sha256": "c93f32cb662204d1e9ec3eab73e3c8042d00622b9a63e71350ea1815eb5a3c6b"
+      "bytes": 6659,
+      "sha256": "80d2cf868a4dda9fe9744d12ee6cf080de26573b6b35710ff92f2e1534b13ced"
     },
     {
       "path": "requirements-dev.txt",

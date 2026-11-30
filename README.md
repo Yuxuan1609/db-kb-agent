@@ -25,10 +25,11 @@
    - When materials omit information (e.g., timezone or scheduling cutoffs) or contradict each other (e.g., handover spec vs SQL filter), unknowns stay visibly open instead of being guessed.
 2. **Offline-First & Zero Production Database Access**
    - Ingests offline SQL, DDL, scripts, documents, and spreadsheets strictly read-only. Scripts remain marked `unexecuted`; no production credentials or live connections are required.
-3. **Minimal Single-Layer Host + Dual-Mounted Plugins**
-   - Trimmed single-layer `L1` coordinator + managed concurrent `custom_subagent` + dual-mounted plugin registry (`catalog_builder` for build/append, `db_kb` for ~20 controlled query/maintenance tools) with no heavy local vector database.
-4. **Logical Entities & First-Class Pipeline Nodes**
-   - Human-approved isomorphic schemas and dated snapshots collapse into canonical logical nodes to reconnect cross-DB lineage; multi-step temporary-table chains fold into first-class `temp_pipeline` nodes with on-demand step expansion.
+3. **Minimal Optional Agent Host + Embeddable Plugins**
+   - Ships with a lightweight single-layer `L1` coordinator + managed concurrent `custom_subagent` runtime (`host/`) out of the box with no heavy local vector database.
+   - The bundled runtime is **optional**: `db_kb` and `catalog_builder` tools, semantic projections, and HTTP routes can be **partially or fully embedded into third-party Agent frameworks** (e.g., Codex or custom enterprise orchestrators).
+4. **Superior End-to-End Lineage vs Read-Only `grep` / Traditional RAG**
+   - In data-generation and ETL workflows, preserving logical entities, directed cross-script lineage, and first-class `temp_pipeline` nodes delivers markedly clearer upstream/downstream and full processing-flow comprehension than read-only `grep` exploration or chunked RAG.
 5. **Unified Workbench & Knowledge Topology Studio**
    - Pre-built React 19 + TypeScript WebUI served directly by FastAPI (no Node.js required to run): `/` three-column conversational workbench + `#/atlas` full-width knowledge topology studio reading the exact same `KBWorkspace` memory projection.
 

@@ -80,6 +80,7 @@
       'why.c4Before': '脚本升版或口径调整悄悄发生，看板数据跳变后才回溯排查；重新生成知识库又担心冲掉已经人工确认的结论。',
       'why.c4Title': '增量追加、写锁保护与版本历史',
       'why.c4After': '新批次材料按 SHA-256 指纹局部追加，标出受影响节点但不静默覆写人工锁定结论；对象级版本历史支持查看旧版与相邻差异。',
+      'why.noteGrepRag': '<strong>相较于只读 <code>grep</code> 式 Agent 探索或传统分块 RAG</strong>：在数据生成与 ETL 加工梳理的真实使用场景中，由于知识图谱完整保留了逻辑实体、跨脚本有向血缘与管道边界，对<strong>数据上下游关系与整体加工过程</strong>的理解与梳理显著更为优秀。',
 
       'prov.eyebrow': '02 / Four-State Provenance',
       'prov.title': '四态溯源：把每一句话的可信度写在明面上',
@@ -135,6 +136,7 @@
       'arch.l4b1Desc': '<code>kb.yaml</code>、<code>graph/nodes|edges.yaml</code>、<code>texts/</code>、原生版本化 <code>scripts/</code> 与 SHA-256 来源快照。',
       'arch.l4b2Title': '三级同源投影',
       'arch.l4b2Desc': 'Catalog 全局 → 业务域 → 具体资产；静态 Markdown 视图、Agent 工具与 Web 大屏共用同一份投影。',
+      'arch.noteOptional': '<strong>内置轻量化 Agent Runtime 为可选项</strong>：<code>host/</code> 提供的单层 <code>L1 + custom_subagent</code> 运行时用于开箱即用，但并非强绑定；<code>db_kb</code> 与 <code>catalog_builder</code> 的工具契约、投影视图及 HTTP 接口均可<strong>部分或完全植入第三方 Agent 框架</strong>（如 Codex、自研编排器或企业工作台）。',
 
       'model.c1Tag': '① 来源封装 · 证据底座',
       'model.c1i1': '基于 SHA-256 内容指纹标识版本，内容变更才生成新版本；路径仅作为出现位置记录。',
@@ -431,6 +433,7 @@
       'why.c4Before': 'Silent script upgrades cause KPI jumps; rebuilding docs risks overwriting business rules humans already signed off.',
       'why.c4Title': 'Incremental Append, Write Locks & Diffs',
       'why.c4After': 'New files append locally via SHA-256 fingerprints, flag affected assets without touching locked conclusions, and keep object-level version history.',
+      'why.noteGrepRag': '<strong>Compared with read-only <code>grep</code>-style agent exploration or traditional chunked RAG</strong>: in data-generation and ETL analysis workflows, preserving logical entities, directed cross-script lineage, and pipeline boundaries yields <strong>markedly stronger end-to-end comprehension of upstream/downstream dependencies and full processing flows</strong>.',
 
       'prov.eyebrow': '02 / Four-State Provenance',
       'prov.title': 'Make the epistemic status of every claim unmistakable',
@@ -486,6 +489,7 @@
       'arch.l4b1Desc': '<code>kb.yaml</code>, <code>graph/nodes|edges.yaml</code>, <code>texts/</code>, versioned native <code>scripts/</code>, and SHA-256 source snapshots.',
       'arch.l4b2Title': 'Three-Tier Unified Projection',
       'arch.l4b2Desc': 'Catalog overview → Domain → Specific Asset. Static Markdown, Agent tools, and Web Atlas read from the exact same semantic projector.',
+      'arch.noteOptional': '<strong>The built-in lightweight Agent Runtime is optional</strong>: the bundled <code>host/</code> (<code>L1 + custom_subagent</code>) works out of the box without lock-in. Both <code>db_kb</code> and <code>catalog_builder</code> tools, semantic projections, and HTTP routes can be <strong>partially or fully embedded into third-party Agent frameworks</strong> (such as Codex or custom enterprise orchestrators).',
 
       'model.c1Tag': '① Source Packaging · Evidence Base',
       'model.c1i1': 'Content-addressed via SHA-256 fingerprints; file paths are recorded as occurrences, while identity follows content hashes.',
