@@ -1,0 +1,21 @@
+# Keep checkout bytes consistent with the delivery SHA-256 manifest on every OS.
+* text=auto eol=lf
+
+# These packaged text files were fingerprinted with CRLF.
+/backend/plugins/db_kb/fixtures/post_shard_mock_synthesis_pack_v1.json text eol=crlf
+/backend/plugins/db_kb/post_shard_lab.py text eol=crlf
+/backend/plugins/db_kb/qa_runner.py text eol=crlf
+/backend/scripts/analyze_classification_iteration.py text eol=crlf
+/backend/scripts/run_classification_iteration.py text eol=crlf
+/docs/DELIVERY.md text eol=crlf
+/docs/reference/README.md text eol=crlf
+/validation/README.md text eol=crlf
+/validation/clean-env-smoke.json text eol=crlf
+/validation/delivery-checks.json text eol=crlf
+/validation/offline-smoke.json text eol=crlf
+/validation/summary.json text eol=crlf
+/validation/tests/test_host_and_plugin.py text eol=crlf
+/validation/tests/test_post_shard_explore.py text eol=crlf
+/validation/tests/test_post_shard_lab.py text eol=crlf
+/validation/tests/test_shard_materials.py text eol=crlf
+/validation/tests/test_sql_structure.py text eol=crlf

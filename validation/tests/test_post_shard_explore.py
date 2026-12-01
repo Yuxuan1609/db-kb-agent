@@ -165,6 +165,31 @@ def test_isolated_node_completion_includes_only_same_source_context(tmp_path, fr
     assert [u["unit_id"] for u in completed["deferred_shards"][0]["raw_units"]] == ["unit_a", "unit_b"]
 
 
+@pytest.mark.parametrize("with_lines", [True, False], ids=["sql-lines-and-columns", "document-index-order"])
+def test_job_receives_evidence_in_source_order(tmp_path, frozen_inputs, with_lines):
+    bundle, units = frozen_inputs
+    manifest = bundle["deferred_shards"][0]["owned_text_manifests"][0]
+    manifest["unit_ids"] = ["unit_a", "unit_b", "unit_z"]
+    first, second, unrelated = units
+    payload = b"first statement"
+    (tmp_path / "unit_z.txt").write_bytes(payload)
+    opening = {**first, "unit_id": "unit_z", "text_path": "unit_z.txt",
+               "text_sha256": hashlib.sha256(payload).hexdigest()}
+    in_source_order = [opening, second, first]
+    if with_lines:
+        opening["locator"] = {"lines": [1, 1]}
+        second["locator"] = {"lines": [1, 1], "columns": [10, 18]}
+        first["locator"] = {"lines": [2, 2]}
+    indexed = in_source_order[::-1] if with_lines else in_source_order
+    explore.save(tmp_path / "index.json", {"units": [unrelated, *indexed]})
+
+    completed, _, _ = explore.complete_inputs(tmp_path, tmp_path, tmp_path)
+    _, _, job = explore.make_jobs(completed, SimpleNamespace())[1]
+    assert job["manifest"] == manifest
+    assert [u["unit_id"] for u in job["raw_units"]] == ["unit_z", "unit_b", "unit_a"]
+    assert [u["text"] for u in job["raw_units"]] == ["first statement", "unit_b", "unit_a"]
+
+
 def test_shared_source_assets_keep_separate_jobs_and_fallback_evidence():
     bundle, domains = sample()
     shard = bundle["deferred_shards"][0]

@@ -33,6 +33,18 @@ def complete_inputs(prepare, assembled, catalog):
     source_root = (Path(prepare) / plan["candidate_catalog"]).resolve()
     index = json.loads((Path(prepare) / plan["evidence_manifest"]).read_text(encoding="utf-8"))
     units = {u["unit_id"]: u for u in index["units"]}
+    index_order = {uid: i for i, uid in enumerate(units)}
+
+    def source_position(uid):
+        unit = units[uid]
+        locator = unit.get("locator") or {}
+        lines = locator.get("lines")
+        if lines:
+            column = (locator.get("columns") or [0])[0]
+            return (unit["source_version_id"], 0, lines[0], column, index_order[uid])
+        # The evidence index preserves parser order for parts without line coordinates.
+        return (unit["source_version_id"], 1, 0, 0, index_order[uid])
+
     bundle["sql_usage"] = [{"unit_id": u["unit_id"], "source_version_id": u["source_version_id"],
                             **u["sql_outline"]} for u in units.values() if u.get("sql_outline")]
     added = []
@@ -50,7 +62,7 @@ def complete_inputs(prepare, assembled, catalog):
                     raise ValueError(f"Manifest source mismatch: {uid}")
         old = {u["unit_id"] for u in shard["raw_units"]}
         shard["raw_units"] = []
-        for uid in sorted(required):
+        for uid in sorted(required, key=source_position):
             unit = units[uid]
             path = (source_root / unit["text_path"]).resolve()
             if not path.is_relative_to(source_root):

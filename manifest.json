@@ -369,8 +369,8 @@
     },
     {
       "path": "backend/plugins/db_kb/post_shard_explore.py",
-      "bytes": 21106,
-      "sha256": "dd23482a7d43d5f64634a874da91caf6c4564d5e10d719594b10da8be2c6da02"
+      "bytes": 21642,
+      "sha256": "3d916000ea24e94950bcbc5f87ee48f0117e88a4cf4c56f5cf636e0bf9f426bf"
     },
     {
       "path": "backend/plugins/db_kb/post_shard_lab.py",
@@ -994,8 +994,8 @@
     },
     {
       "path": "docs/DELIVERY.md",
-      "bytes": 4782,
-      "sha256": "638cc3527f2653955bc14ee939164b10f28c3378d62c5cff0451c87f1739cdc0"
+      "bytes": 4992,
+      "sha256": "5c0b4daef9ce54c835d5c39c7ba86eb0a174cc091b96b1cb0b0eb6100adbbd18"
     },
     {
       "path": "docs/DEPENDENCIES.md",
@@ -1949,8 +1949,8 @@
     },
     {
       "path": "validation/tests/test_post_shard_explore.py",
-      "bytes": 10799,
-      "sha256": "3f1d19646ec702157ddc037b47a98a240598c3e5475fce3a8fbcc7bd58758f96"
+      "bytes": 12176,
+      "sha256": "32966b6a548109f8618f4c90cd814e5192891cbac91e3419757ba33635cd80b2"
     },
     {
       "path": "validation/tests/test_post_shard_lab.py",
