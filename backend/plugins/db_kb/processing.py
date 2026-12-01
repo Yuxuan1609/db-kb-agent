@@ -234,6 +234,7 @@ def prepare_asset_processing(
     catalog_id: str = "stage2_processing_catalog",
     catalog_title: str | None = None,
     max_shard_tables: int | None = None,
+    require_readable: bool = False,
     max_context_chars: int | None = None,
     reserved_chars: int | None = None,
     embedding_adapter=None,
@@ -326,7 +327,11 @@ def prepare_asset_processing(
         _attach_field_evidence(catalog, evidence)
         _json(catalog / INDEX_PATH, evidence)
         assets = load_knowledge_assets(catalog)
-        report = _plan_prepared(stage, assets, corpus, evidence, units, parameters,
+        if require_readable and not evidence["units"]:
+            report = {"status": "no_readable_materials", "evidence_units": 0}
+            _json(stage / "preparation_report.json", report)
+        else:
+            report = _plan_prepared(stage, assets, corpus, evidence, units, parameters,
                                 strategy=clustering_strategy,
                                 clustering_parameters=clustering_parameters if clustering_parameters is not None else config.get('clustering', {}),
                                 algorithm_id=algorithm_id, algorithm_version=algorithm_version,
@@ -420,6 +425,12 @@ def _plan_prepared(stage, assets, corpus, evidence, units, parameters, *, strate
 
     catalog = stage / 'candidate_catalog'
     is_macro = (algorithm in MACRO_ALGORITHMS) or (algorithm_id in MACRO_ALGORITHMS)
+    documents_only = bool(units) and not assets.nodes and all(u['kind'] == 'document' for u in units)
+    if is_macro and documents_only and strategy is None:
+        from .shard_clustering.registry import DEFAULT_ALGORITHM_ID
+        algorithm, algorithm_id, algorithm_version = DEFAULT_ALGORITHM_ID, None, None
+        clustering_parameters = {}
+        is_macro = False
     if ownership_plan is not None and ownership_plan.get('plan_id') != compute_plan_id(ownership_plan):
         raise ValueError('Inherited ownership plan content does not match plan_id')
     cluster_units = [u for u in units if u["kind"] != "sql_step"]
@@ -428,12 +439,22 @@ def _plan_prepared(stage, assets, corpus, evidence, units, parameters, *, strate
         assets = _project_catalog_pipelines(stage, catalog, assets, corpus, evidence)
         _json(stage / 'pipeline_classification_input.json', build_input(
             assets, corpus, cluster_units, script_texts=evidence.get('script_texts', [])))
+    cluster_limit = parameters.get('max_execution_shards', 50)
+    capacity_mode = is_macro and (clustering_parameters or {}).get('hard_char_limit') is not None
+    if capacity_mode:
+        # A count-based merge here would undo the capacity split for large inputs.
+        cluster_limit = max(cluster_limit, len(assets.nodes))
     context, result, clustering = cluster_assets(assets, corpus, units if is_macro else cluster_units, strategy=strategy,
                                                 parameters=clustering_parameters,
                                                 algorithm_id=algorithm_id, algorithm_version=algorithm_version,
                                                 script_texts=evidence.get('script_texts', []), schema_alignment=schema_alignment,
-                                                algorithm=algorithm, max_clusters=parameters.get('max_execution_shards', 50),
+                                                algorithm=algorithm, max_clusters=cluster_limit,
                                                 fixed_partition=fixed_partition)
+    if capacity_mode:
+        parameters = {**parameters, 'max_execution_shards': max(parameters.get('max_execution_shards', 50),
+                                                                len(result['clusters']))}
+    if documents_only:
+        clustering['material_scope'] = 'documents_only'
     corpus = apply_to_corpus(corpus, context, result, clustering)
     node_owner_basis = None
     if is_macro:

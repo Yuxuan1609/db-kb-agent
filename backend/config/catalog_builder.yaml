@@ -2,6 +2,12 @@
 catalog_builder:
   generation_role: catalog_generation
   clustering_algorithm: macro_workload
+  # 可选：启用按模型窗口切片。取消下面五行注释；false 由主代理逐片做，true 允许并行。
+  # execution_profile:
+  #   supports_subagents: false
+  #   context_tokens: 256000
+  #   target_fraction: 0.25
+  #   max_fraction: 0.50
   dispatch_rounds: 2
   post_shard_route: direct
   post_shard_workers: 2

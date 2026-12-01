@@ -11,3 +11,4 @@
 - 默认回归测试：`python -m pytest tests/ -q`（零真实 LLM 调用，毫秒级完成）。
 - 每次修改 `core/`、`capability/`、`plugins/` 或 `web/` 后，必须运行 `pytest`；涉及行为、工具契约或交付格式变更时，同步更新 `docs/` 下对应工程文档。
 - 当前工程文档入口为 `docs/README.md`。旧 `MAINTAIN.md` 已清理，历史内容从 Git 追溯。
+- 新增或调整面向操作者的建库设置时，更新 `docs/CATALOG_SETTINGS.md`，列出入口、默认值、生效时机和示例，并保留 README 与操作指南的链接。

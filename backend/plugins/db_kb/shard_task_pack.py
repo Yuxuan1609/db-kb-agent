@@ -10,7 +10,7 @@ from .clustering_lab.contracts import contained, file_hash, read_json, separate,
 from .processing_contracts import canonical_hash, catalog_fingerprint, compute_plan_id, validate_processing_plan
 from .processing_runner import _task_context
 from .shard_delivery import LINK, SUPPORTED_VERSIONS, VERSION, delivery_version, is_structural_record, pipeline_receipts, return_schema
-from .shard_work import write_enter_ps1, write_workspace
+from .shard_work import WINDOW_READ_COMMAND, write_enter_ps1, write_task_brief, write_workspace
 
 
 def classify_task(task, assets):
@@ -139,7 +139,7 @@ def _workload_report(frozen, active):
             'shards': rows}
 
 
-def make_pack(bundle, output, *, scope="all"):
+def make_pack(bundle, output, *, scope="all", execution_profile=None, append=False):
     from .shard_materials import write_material_index
 
     frozen = FrozenTasks(bundle)
@@ -158,6 +158,10 @@ def make_pack(bundle, output, *, scope="all"):
                     "algorithm": frozen.plan.get("clustering", {}).get("algorithm_id"),
                     "algorithm_version": frozen.plan.get("clustering", {}).get("algorithm_version"),
                     "bundle": os.path.relpath(frozen.bundle, output), "tasks": {}}
+        if execution_profile:
+            manifest["execution_profile"] = execution_profile
+        if append:
+            manifest["append"] = True
         result_samples = frozen.index.get("metadata_only_materials", {})
         if result_samples:
             materials = {path: {k: meta[k] for k in ("role", "processing", "source_version_id", "sha256", "byte_count")}
@@ -265,7 +269,7 @@ def make_pack(bundle, output, *, scope="all"):
             write_json(folder / "review.template.json", {"plan_id": frozen.plan["plan_id"], "shard_id": sid,
                        "verdict": "TODO", "reason": "", "related_shards": []})
             write_workspace(folder, output, sid, classification, task["owned_tables"],
-                            delivery_format=delivery_version(frozen.plan))
+                            delivery_format=delivery_version(frozen.plan), execution_profile=execution_profile)
         write_json(stage / "manifest.json", manifest)
         write_json(stage / "workload_report.json", _workload_report(frozen, active))
         write_task_index(stage, manifest)
@@ -319,7 +323,7 @@ def _asset_breakdown_text(c):
     )
 
 
-def build_subagent_prompt(pack_dir, sid, item):
+def build_subagent_prompt(pack_dir, sid, item, *, execution_profile=None):
     pack_dir = Path(pack_dir).resolve()
     c = item["classification"]
     task_dir = pack_dir / "tasks" / sid
@@ -330,8 +334,18 @@ def build_subagent_prompt(pack_dir, sid, item):
     examples = "、".join(item["owned_tables"][:4] or c.get("owned_pipeline_titles", [])[:4]) or "无"
     budget = ("旧计划" if c.get("primary_chars") is None else
               f"primary {c['primary_chars']:,} chars / on_demand {c.get('on_demand_chars', 0):,} chars")
+    identity = "你是本片的执行者"
+    report = "完成后向协调者汇报"
+    read_instruction = "对 primary 单元用 --read-required UNIT_ID 取得证据回执。"
+    if execution_profile:
+        if not execution_profile["supports_subagents"]:
+            identity = "你是当前会话的主代理，亲自串行处理本片"
+            report = "记录本片结果并刷新 TODO"
+        read_instruction = (f"打开 {pack_dir / 'TODO.md'}，只处理本片列出的阅读批次。"
+                            f"在本片 work 中按编号逐份读取，例如第一批用 `{WINDOW_READ_COMMAND}`。"
+                            "每批保存摘录和证据位置，再进入下一批。")
     return (
-        f"你是 DB-KB Stage-2 分片语义加工子代理，负责独立完成分片 `{sid}`（分类：{c['category']}，{ _asset_breakdown_text(c) }，"
+        f"{identity}，负责独立完成分片 `{sid}`（分类：{c['category']}，{ _asset_breakdown_text(c) }，"
         f"主责示例：{examples}，证据预算：{budget}）。\n\n"
         f"### 1. 环境初始化（每个新 PowerShell 会话首条命令必跑）\n"
         f"```powershell\n. '{enter_ps1}'\n```\n"
@@ -350,7 +364,7 @@ def build_subagent_prompt(pack_dir, sid, item):
         f"   - `python -m plugins.db_kb.shard_materials $env:DBKB_PACK $env:DBKB_SHARD --topology`\n"
         f"   - 若含管道资产，用 `python -m plugins.db_kb.shard_materials $env:DBKB_PACK $env:DBKB_SHARD --pipeline NODE_ID --todo-only` 直达需填报语义的步骤（`table_instance` 与结构性步骤保留 `observed` 回执即可，无需重写）。\n"
         f"2. **原文优先必读取证**：\n"
-        f"   - 对 `primary` 单元执行 `python -m plugins.db_kb.shard_materials $env:DBKB_PACK $env:DBKB_SHARD --read-required UNIT_ID` 获取证据回执。\n"
+        f"   - {read_instruction}\n"
         f"   - 按需使用 `--read-step STEP_ID`、`--read-edge EDGE_ID` 或 `--read-range UNIT_ID START END`。\n"
         f"3. **字段骨架与局部步骤核对**：\n"
         f"   - 用 `--skeleton NODE_ID|EDGE_ID|LOCAL_ID|TEXT_ID` 查看物理表字段、边映射候选、管道步骤映射候选或文本槽位说明；\n"
@@ -362,7 +376,7 @@ def build_subagent_prompt(pack_dir, sid, item):
         "   - `related_shards` 仅填本轮 `manifest.json.tasks` 中完整 ID，暂缓 ID 写进原因/手记；写好 review 后再跑 `status-local .`，确认 `review_errors=[]`；\n"
         f"   - 最后在 `{work_dir}` 执行正式提交：\n"
         f"     ```powershell\n     python -m plugins.db_kb.shard_assembly submit .\n     ```\n\n"
-        f"### 4. 完成后向协调者汇报\n"
+        f"### 4. {report}\n"
         f"请返回：`shard_id`、`submit .` 输出的 `revision` 与 `m3_preview` 摘要、最终工具调用次数与阅读字符数（`--metrics`）、以及 `note.md` 中的关键发现。"
     )
 
@@ -388,7 +402,11 @@ def write_master_brief(pack, manifest, *, final_pack=None, batch_size=4, selecte
     repo_root = Path(__file__).resolve().parents[2]
     bundle_dir = (target_pack / manifest["bundle"]).resolve()
     ordered = _ordered_shards_for_dispatch(manifest["tasks"], selected_shards=selected_shards)
-    batch_size = max(1, int(batch_size))
+    profile = manifest.get("execution_profile")
+    serial = bool(profile and not profile["supports_subagents"])
+    if serial:
+        ordered = sorted(ordered)
+    batch_size = 1 if serial else max(1, int(batch_size))
 
     batches = []
     shard_entries = {}
@@ -406,6 +424,14 @@ def write_master_brief(pack, manifest, *, final_pack=None, batch_size=4, selecte
             c = item["classification"]
             task_dir = target_pack / "tasks" / sid
             work_dir = task_dir / "work"
+            prompt = build_subagent_prompt(target_pack, sid, item, execution_profile=profile)
+            relative = Path("prompts") / (sid + ".md")
+            if manifest.get("append"):
+                relative = Path("tasks") / sid / "append_prompt.md"
+                prompt += "\n本批已有节点与说明见 " + str(target_pack.parent / "matched_nodes.json")
+            dest = pack / relative
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(prompt, encoding="utf-8")
             shard_entries[sid] = {
                 "shard_id": sid,
                 "batch_index": batch_no,
@@ -425,7 +451,8 @@ def write_master_brief(pack, manifest, *, final_pack=None, batch_size=4, selecte
                     "published_review_json": str(target_pack / "reviews" / f"{sid}.json"),
                     "published_note_md": str(target_pack / "notes" / f"{sid}.md"),
                 },
-                "subagent_prompt": build_subagent_prompt(target_pack, sid, item),
+                "prompt_file": str(target_pack / relative),
+                "subagent_prompt": prompt,
             }
 
     coordinator_commands = {
@@ -454,7 +481,23 @@ def write_master_brief(pack, manifest, *, final_pack=None, batch_size=4, selecte
         "recommended_batches": batches,
         "shards": shard_entries,
     }
+    if profile:
+        prompts_payload["execution_profile"] = profile
     write_json(pack / "dispatch_prompts.json", prompts_payload)
+
+    if profile:
+        mode = "主代理串行" if serial else "允许子代理并行"
+        instructions = ("主代理先向用户展示 TODO，再按顺序亲自完成每一片。每片提交后 inspect，按回执续做。"
+                        if serial else
+                        "主代理按 recommended_batches 分配独立分片，也可亲自处理。每片只指定一个执行者，"
+                        "收齐报告后用 inspect 核对正式提交。")
+        lines = [f"# {mode}", "", instructions,
+                 "打开 [分片 TODO](TODO.md) 查看阅读批次。每批保存草稿和证据位置，再继续下一批。",
+                 "在 dispatch_prompts.json 的 shards 中按编号取 prompt_file 或完整任务说明 subagent_prompt。",
+                 "", "## 本次分片", ""]
+        lines.extend(f"- [{sid}](tasks/{sid}/TASK.md)" for sid, _ in ordered)
+        (pack / "MASTER_TASK.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return prompts_payload
 
     lines = [
         f"# DB-KB Stage-2 协调者总任务说明书（Master Dispatch Brief）",
@@ -509,7 +552,7 @@ def write_master_brief(pack, manifest, *, final_pack=None, batch_size=4, selecte
         "若手动或通过脚本构造子代理 Prompt，请向每个子代理提供以下说明（将其中的 `<SHARD_ID>` 替换为实际分片 ID）：",
         "",
         "```markdown",
-        f"你是 DB-KB Stage-2 分片语义加工子代理，负责独立完成分片 `<SHARD_ID>`。",
+        "你是本片执行者，负责独立完成分片 `<SHARD_ID>`。",
         "",
         "1. 每个新 PowerShell 会话首条命令必须先执行：",
         f"   . '{target_pack}\\tasks\\<SHARD_ID>\\enter.ps1'",
@@ -552,12 +595,22 @@ def write_master_brief(pack, manifest, *, final_pack=None, batch_size=4, selecte
 
 def refresh_master_brief(pack, *, batch_size=4, selected_shards=None):
     pack, manifest, bundle, plan = pack_input(pack)
+    # Packs created before profiles were stored in the manifest still carry their workspace receipt.
+    receipt_path = pack.parent / "workspace.json"
+    if "execution_profile" not in manifest and receipt_path.is_file():
+        receipt = read_json(receipt_path)
+        if receipt.get("plan_id") == manifest["plan_id"]:
+            manifest = {**manifest, "execution_profile": receipt.get("execution_profile"),
+                        "append": receipt.get("mode") == "append"}
     guide = Path(__file__).with_name("shard_handoff.md")
     (pack / "HANDOFF.md").write_bytes(guide.read_bytes())
     for sid in manifest["tasks"]:
         slot = pack / "tasks" / sid
         if slot.is_dir():
             write_enter_ps1(slot)
+            item = manifest["tasks"][sid]
+            write_task_brief(slot, pack, sid, item["classification"], item["owned_tables"],
+                             delivery_format=manifest["format"], execution_profile=manifest.get("execution_profile"))
     write_task_index(pack, manifest)
     payload = write_master_brief(pack, manifest, final_pack=pack, batch_size=batch_size, selected_shards=selected_shards)
     return {

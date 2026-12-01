@@ -285,7 +285,12 @@ def _publish(stage: Path, output: Path, manifest: dict, manifest_file: Path | No
         raise
 
 
-def package_catalog_delivery(source_root: Path | str, output_root: Path | str, *, manifest_path: Path | str | None = None) -> dict:
+def delivery_file_fingerprint(root: Path) -> str:
+    return canonical_hash({path: item["sha256"] for path, item in _inventory(root).items()})
+
+
+def package_catalog_delivery(source_root: Path | str, output_root: Path | str, *, manifest_path: Path | str | None = None,
+                             expected_file_fingerprint: str | None = None) -> dict:
     """Publish a new standalone dependency-closed directory, preserving all input bytes."""
     source, output = Path(source_root).resolve(), Path(output_root).resolve()
     manifest_file = Path(manifest_path).resolve() if manifest_path is not None else None
@@ -303,6 +308,8 @@ def package_catalog_delivery(source_root: Path | str, output_root: Path | str, *
     validate_candidate_references(assets)
     content_fp = asset_content_fingerprint(assets)
     inventory = _inventory(source)
+    if expected_file_fingerprint is not None and expected_file_fingerprint != canonical_hash({k: v["sha256"] for k, v in inventory.items()}):
+        raise ValueError("Publication files changed since review")
     snapshots, scripts, unavailable, snapshot_paths = _verified_artifacts(source, assets, inventory)
     included, references, unparsed = _dependency_closure(source, inventory)
     required = snapshot_paths | {row["path"] for row in scripts}

@@ -58,10 +58,16 @@ def main():
         import re
         for asset in re.findall(r'(?:src|href)="(/static/[^\"]+)"', index):
             assert client.get(asset).status_code == 200, asset
-    from plugins.db_kb.doc_parser.docx_parse import parse_docx
-    from plugins.db_kb.doc_parser.pdf_parse import open_pdf
+    warnings = []
+    try:
+        from plugins.db_kb.doc_parser.docx_parse import parse_docx
+        from plugins.db_kb.doc_parser.pdf_parse import open_pdf
+    except (ImportError, OSError) as exc:
+        warnings.append(f"Full Word/PDF parser unavailable ({type(exc).__name__}). Basic readers will be tried per document.")
     import plugins.db_kb.sql_structure
-    result = {'status': 'passed', 'llm_calls': 0, 'sql_executions': 0, 'demos': demos, 'mounted_tools': sorted(mounted), 'checks': ['base prompts', 'two demo catalogs', 'derived views', 'dual plugin mounts', 'HTTP root/static/catalog/switch', 'DOCX/PDF parser imports', 'SQL parser import']}
+    result = {'status': 'passed', 'llm_calls': 0, 'sql_executions': 0, 'demos': demos, 'mounted_tools': sorted(mounted), 'checks': ['base prompts', 'two demo catalogs', 'derived views', 'dual plugin mounts', 'HTTP root/static/catalog/switch', 'SQL parser import'], 'warnings': warnings}
+    if not warnings:
+        result['checks'].append('DOCX/PDF parser imports')
     if report_path:
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')

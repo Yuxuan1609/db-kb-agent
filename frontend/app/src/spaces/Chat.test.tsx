@@ -52,6 +52,34 @@ describe('host chat integration',()=>{
     expect(screen.getByRole('button', {name: /读取文件/})).toBeTruthy();
   });
 
+  it('shows the reading checklist and material gaps without expanding the tool call', async () => {
+    const previous = vi.mocked(request).getMockImplementation()!;
+    vi.mocked(request).mockImplementation(async (path, init) => path.startsWith('/api/tool-calls/build?')
+      ? { text: JSON.stringify({todo_path: 'dispatch/TODO.md', todo_done: 1, todo_total: 3,
+          next_todos: ['阅读第 2 批'], material_warning: '交接.pdf 未完整读取'}) } : previous(path, init));
+    messages = [{id: 12, role: 'assistant', content: '准备完成'}];
+    toolCalls = [{id: 'build', name: 'catalog_builder', message_id: 12, status: 'done'}];
+    render(<Chat {...props}/>);
+    expect(await screen.findByText('阅读第 2 批')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('交接.pdf');
+  });
+
+  it('opens publication approval and sends only the selected decision', async () => {
+    const previous = vi.mocked(request).getMockImplementation()!;
+    vi.mocked(request).mockImplementation(async (path, init) => {
+      if (path.endsWith('/qa/questions')) return {questions: [{id: 'risk', kind: 'publication_approval',
+        status: 'pending', question: '物理表缺失', expires_at: Date.now() / 1000 + 60}]};
+      if (path.endsWith('/risk/answer')) return {ok: true};
+      return previous(path, init);
+    });
+    render(<Chat {...props} publicationApproval="risk"/>);
+    const reject = await screen.findByRole('button', {name: '暂不发布'});
+    expect(vi.mocked(request).mock.calls.some(([path]) => path.endsWith('/risk/answer'))).toBe(false);
+    fireEvent.click(reject);
+    await waitFor(() => expect(request).toHaveBeenCalledWith('/api/sessions/s1/qa/questions/risk/answer',
+      expect.objectContaining({body: JSON.stringify({answer: '暂不发布'})})));
+  });
+
   it('renders main-layer streaming turns once across replay and refresh',async()=>{
     messages=[{id:11,task_id:'t1',role:'assistant',partial:1,content:'已保存',extra:JSON.stringify({stream_turn_id:'turn1'})}];tasks=[{id:'t1',type:'top',status:'running'}];
     render(<Chat {...props}/>);await screen.findByText('已保存');await waitFor(()=>expect(MockStream.instances).toHaveLength(1));

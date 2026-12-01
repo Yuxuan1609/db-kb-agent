@@ -34,6 +34,25 @@ def model_profile(requested=None) -> dict:
             "output_token_limit": None}
 
 
+def execution_profile(args):
+    defaults = settings().get("execution_profile", {})
+    supplied = args.get("execution_profile", {})
+    if not defaults and not supplied:
+        return {}
+    profile = {"context_tokens": 256000, "target_fraction": 0.25, "max_fraction": 0.5,
+               "supports_subagents": True}
+    for values in (defaults, supplied):
+        if not isinstance(values, dict) or values.keys() - profile.keys():
+            raise ValueError("Unknown execution_profile settings")
+        profile.update(values)
+    size, low, high = profile["context_tokens"], profile["target_fraction"], profile["max_fraction"]
+    if (type(size) is not int or size < 1024 or type(profile["supports_subagents"]) is not bool
+            or type(low) not in (int, float) or type(high) not in (int, float)
+            or not 0 < low <= high < 1 or int(size * high) < 128):
+        raise ValueError("execution_profile requires context_tokens >= 1024 and 0 < target_fraction <= max_fraction < 1 (maximum reading window at least 128)")
+    return profile
+
+
 def preparation_profile(path: str) -> dict:
     """Freeze an explicit material profile into a build; algorithms remain unchanged."""
     profile_path = Path(path).expanduser().resolve()

@@ -85,6 +85,8 @@ Open in your browser:
 
 > **Inspect the UI without API keys**: Append `--dump` to `tools\start.py` to launch in prompt-dump dry-run mode without invoking any live LLM.
 
+Ask the main agent to “process one shard at a time” or “allow parallel workers.” To make either choice the default or tune the reading budget, use the [build settings sheet](docs/reference/CATALOG_SETTINGS.md). Partial PDF/Word reads are reported, and substantial coverage gaps pause publication for human approval. [Deployment instructions](docs/USAGE.md#受限部署与发布前核对)
+
 ### 3. Run the Offline Regression Test Suite
 
 ```powershell
@@ -98,6 +100,7 @@ All default regressions run offline with network calls blocked and zero live LLM
 
 ## Documentation
 
+- [Catalog build settings / 建库配置单](docs/reference/CATALOG_SETTINGS.md) — Shard size, single-agent mode, defaults, and a 256K example
 - [Usage Guide (`docs/USAGE.md`)](docs/USAGE.md) — Configuration, demo switching, build/append prompts, and frontend dev workflow
 - [Dependencies (`docs/DEPENDENCIES.md`)](docs/DEPENDENCIES.md) — Core, dev, and optional OCR / system-info dependencies
 - [Component & Delivery Boundaries (`docs/DELIVERY.md`)](docs/DELIVERY.md) — Runtime layout, synthetic demo notes, and known limits

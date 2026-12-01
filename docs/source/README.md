@@ -4,7 +4,7 @@
 
 知识库以**业务知识、数据库结构、维护与数据探查脚本**为核心。具体业务域、主题、脚本用途和可回答的问题由材料及使用者补充信息决定。项目交付可复用的系统与方法论；单个材料包用于验证和压力测试。
 
-当前推进阶段：**传统输入式 Agent 工作台与 Catalog 生成插件整合**。React 工作台提供三栏会话界面；`catalog_builder` 只完成原材料预处理、分类和任务包生成，由宿主 L1 通过标准 `custom_subagent` 派发并审阅报告，`catalog_finalize` 每次执行主代理明确选择的一个后段动作。审阅入口与互动式前端留到下一阶段，基础算法保持现有基线。当前范围见[整合 checklist](docs/engineering/catalog_builder_host_integration_v1.md)，开发构建见[前端 README](web/app/README.md)，工程文档入口为 [docs/README.md](docs/README.md)。
+当前推进阶段：**传统输入式 Agent 工作台与 Catalog 生成插件整合**。React 工作台提供三栏会话界面；`catalog_builder` 只完成原材料预处理、分类和任务包生成，由主代理逐片处理，或在允许并行时分工并审阅报告，`catalog_finalize` 每次执行主代理明确选择的一个后段动作。审阅入口与互动式前端留到下一阶段，基础算法保持现有基线。当前范围见[整合 checklist](docs/engineering/catalog_builder_host_integration_v1.md)，开发构建见[前端 README](web/app/README.md)，工程文档入口为 [docs/README.md](docs/README.md)。
 
 ## 核心架构特性
 
@@ -19,6 +19,8 @@
    - **文档内存化引擎**：磁盘资产经 `KBWorkspace` 加载为共享内存对象，工具与静态交付共享语义投影，保留旧卡片兼容能力。
    - **四态溯源与人工反馈闭环**：`[事实|出处]`、`[推断|出处]`、`[待确认#QID]`、`[人工确认|锁定]`，配合内存写锁保护。
    - 已提供材料盘点、SQL 大纲、多格式读取、业务域与卡片维护、问题回填、lint，以及 v0.2 资产查询与加工工具。读取可靠性、证据约束和验收能力仍需按新规范完善，见 [工程推进计划](docs/engineering/roadmap.md)。
+
+可以直接告诉主代理“你自己逐片做”或“允许子代理并行”。切片大小、两个阅读系数和可复制的 256K 示例见[建库配置单](docs/CATALOG_SETTINGS.md)。
 
 ## 快速启动
 

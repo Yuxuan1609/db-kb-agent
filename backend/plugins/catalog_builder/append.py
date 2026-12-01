@@ -95,9 +95,12 @@ def _related_seed(base, requested, root):
 def prepare(args):
     from core.config_loader import get_paths
     from .service import _guidance, _check
-    from .settings import preparation_profile
+    from .settings import preparation_profile, execution_profile
+    execution = execution_profile(args)
     given = Path(args['source_dir']).expanduser()
-    if given.is_symlink() or given.is_junction():
+    import stat
+    if given.is_symlink() or (hasattr(stat, "IO_REPARSE_TAG_MOUNT_POINT") and
+                              getattr(given.lstat(), "st_reparse_tag", None) == stat.IO_REPARSE_TAG_MOUNT_POINT):
         raise ValueError('Append requires original material files')
     source = given.resolve(strict=True)
     target = _target(args)
@@ -114,12 +117,38 @@ def prepare(args):
                     source, target)
     root.mkdir(parents=True, exist_ok=False)
     new, copies, unchanged = _select_files(source, root / 'materials', target)
+    from .service import report_materials
+    from plugins.db_kb.material_sources import material_format
+    from plugins.db_kb.processing_evidence import _document_units
+    skipped = {}
+    for name in list(new):
+        staged = root / 'materials' / name
+        ext = material_format(staged)
+        if ext in {'.docx', '.pdf'}:
+            units, diagnostics = _document_units(staged, ext)
+            if units:
+                continue
+            codes = sorted({d['code'] for d in diagnostics})
+        elif staged.suffix.lower() == '.doc':
+            codes = ['legacy_word_requires_conversion']
+        else:
+            continue
+        skipped[name] = {'status': 'no_units', 'reason': 'document_unreadable', 'diagnostic_codes': codes}
+        # Only remove our staged copy. Leaving it in the published snapshot
+        # would cause a retry with a repaired reader to report "already registered".
+        staged.unlink()
+        del new[name]
+    if skipped and not new and not copies:
+        return {'workspace_dir': str(root), 'status': 'no_readable_changes',
+                **report_materials(root, None, skipped), 'unchanged': unchanged}
     batch = {'new_files': new, 'new_occurrences': copies, 'unchanged': unchanged}
     base = load_knowledge_assets(target) if new or copies else None
     info = {'schema': 'catalog-builder-append/1', 'workspace_dir': str(root), 'mode': 'append',
             'source_dir': str(source), 'catalog_root': str(target), 'catalog_id': cid, 'batch': batch,
             'baseline': asset_content_fingerprint(base) if base is not None else None,
-            'prompt_files': {}, 'plan_id': None}
+            'prompt_files': {}, 'plan_id': None,
+            **({'skipped_documents': skipped} if skipped else {}),
+            **({'execution_profile': execution} if execution else {})}
     local_task = {}
     if new:
         seed = None
@@ -142,7 +171,7 @@ def prepare(args):
                                  document_bindings={}, **opts)
         _check()
         pack = root / 'dispatch'
-        make_pack(root / 'prepare', pack, scope='all')
+        make_pack(root / 'prepare', pack, scope='all', execution_profile=execution, append=True)
         manifest = read_json(pack / 'manifest.json')
         info['plan_id'] = manifest['plan_id']
         index = read_json(root / 'prepare/candidate_catalog/sources/processing/index.json')
@@ -157,11 +186,8 @@ def prepare(args):
                    if match in base.nodes else {'target_node_id': nid, 'new': True}
                    for nid, match in matches.items()}
         write_json(root / 'matched_nodes.json', context)
-        for sid, item in read_json(pack / 'dispatch_prompts.json')['shards'].items():
-            p = pack / 'tasks' / sid / 'append_prompt.md'
-            p.write_text(item['subagent_prompt'] + '\n本批已有节点与说明见 ' + str(root / 'matched_nodes.json')
-                         + '。只填写本片草稿，使用原证据阅读与 submit 流程。', encoding='utf-8')
-            info['prompt_files'][sid] = str(p)
+        entries = read_json(pack / 'dispatch_prompts.json')['shards']
+        info['prompt_files'] = {sid: item['prompt_file'] for sid, item in entries.items()}
         if len(manifest['tasks']) == 1:
             sid, task = next(iter(manifest['tasks'].items()))
             local_task = {'task_prompt': info['prompt_files'][sid], 'evidence_units': task['units'],
@@ -178,12 +204,14 @@ def prepare(args):
               for sid in sorted({sid for ids in previous_paths.values() for sid in ids})}
     write_json(root / 'prior_evidence.json', {'previous_versions_by_path': dict(previous_paths),
                                              'assets_to_review': review})
-    return {**info, **local_task, 'previous_versions_by_path': dict(previous_paths),
+    from .execution import attach_execution
+    return attach_execution(root, execution if new else {}, {**info, **local_task,
+            **report_materials(root, root / 'prepare' if new else None, skipped), 'previous_versions_by_path': dict(previous_paths),
             'prior_evidence_path': str(root / 'prior_evidence.json'),
             'status': 'prepared' if new or copies else 'unchanged',
             'guidance': _guidance(args.get('load_guidance', True), append=True), 'core_shards': len(info['prompt_files']),
             'next_step': 'For a simple task L1 opens task_prompt and completes the M3 return directly. For larger workloads use prompt_files to divide work as needed. Then inspect, assemble and publish.'
-                         if new else ('assemble and publish the new occurrences' if copies else 'Already registered')}
+                         if new else ('assemble and publish the new occurrences' if copies else 'Already registered')})
 
 
 def _node_matches(base, local):
@@ -380,13 +408,27 @@ def _build_candidate(base, root, info, assembly, domain_id):
     return candidate
 
 
-def finalize(root, info, manifest, args):
+def finalize(root, info, manifest, args, *, confirm=None):
     from plugins.db_kb.shard_work import _slot_lock
-    with _slot_lock(root / '.append.lock'):
-        return _finalize(root, info, manifest, args)
+    def run(approval, approved_assembly=None):
+        with _slot_lock(root / '.append.lock'):
+            return _finalize(root, info, manifest, args, confirm=approval,
+                             approved_assembly=approved_assembly)
+
+    result = run(lambda message, version: False)
+    held = result.get('result', {})
+    if held.get('status') != 'pending_user_confirmation' or 'review_version' not in held:
+        return result
+    # Release both the workspace and Catalog locks while the user reviews.
+    # Rebuild against the current baseline and returns before consuming consent.
+    from .quality import human_approved
+    version = held['review_version']
+    if not human_approved(held['message'], version, confirm):
+        return result
+    return run(lambda message, current: current == version, held['assembly_fingerprint'])
 
 
-def _finalize(root, info, manifest, args):
+def _finalize(root, info, manifest, args, *, confirm=None, approved_assembly=None):
     from plugins.db_kb.asset_mutations import collect_catalog_lock_diffs
     from plugins.db_kb.catalog_api import submit
     from plugins.db_kb.engine import KBWorkspace, get_kb_workspace
@@ -424,6 +466,8 @@ def _finalize(root, info, manifest, args):
             assembly = root / 'assemblies' / revision
             if action == 'publish' and not change:
                 raise ValueError('Assemble and review the batch before publication')
+            if approved_assembly is not None and canonical_hash(change) != approved_assembly:
+                raise StaleCatalogError('Append assembly changed during approval; review the revised candidate')
             if action == 'publish' and revision != change['return_revision']:
                 raise ValueError('Shard returns changed; assemble the revised batch before publishing')
             if action == 'publish' and current == change['candidate_fingerprint']:
@@ -463,6 +507,9 @@ def _finalize(root, info, manifest, args):
                           'lock_diffs': collect_catalog_lock_diffs(base, candidate)}
                 result['issues_fingerprint'] = canonical_hash(read_json(assembly / 'assembly.json')['exceptions']
                                                               if info['plan_id'] else [])
+                if info['plan_id'] or info.get('skipped_documents'):
+                    from .quality import publication_review
+                    result['publication_review'] = publication_review(root, candidate, append=True)
                 _write(plan, result)
             else:
                 candidate = _build_candidate(base, root, info, assembly, change.get('domain_id'))
@@ -471,6 +518,13 @@ def _finalize(root, info, manifest, args):
                     raise ValueError('Append issue report changed after assembly')
                 if asset_content_fingerprint(candidate) != change['candidate_fingerprint']:
                     raise ValueError('Append candidate changed after assembly')
+                if info['plan_id'] or info.get('skipped_documents'):
+                    from .quality import publication_gate
+                    pending = publication_gate(root, candidate, target, append=True, confirm=confirm)
+                    if pending:
+                        pending['assembly_fingerprint'] = canonical_hash(change)
+                        return {'action': action, 'workspace_dir': str(root), 'result': pending,
+                                'report_paths': {'publication_review': pending['review_path']}}
                 active = ws.catalog_root == target
                 if not active and change['lock_diffs']:
                     raise ValueError('Load the target with db_kb_sync to review its lock proposal')

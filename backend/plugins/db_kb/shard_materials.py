@@ -354,6 +354,7 @@ def main():
     group.add_argument('--read-edge', metavar='EDGE_ID', help='Read evidence for an owned edge')
     group.add_argument('--read-range', nargs=3, metavar=('UNIT_ID', 'START', 'END'), help='Read one Unicode half-open interval')
     group.add_argument('--read-manifest', type=Path, help='Read JSON list of {unit_id,char_range} requests')
+    parser.add_argument('--compact-text', action='store_true', help='Print only unit/range and material text for a bounded reading window')
     parser.add_argument('--offset', type=int, default=0)
     parser.add_argument('--limit', type=int, default=20, help='Navigation page size (default: 20)')
     parser.add_argument('--local-id', help='Select one pipeline record; offset/limit then page its field and semantic lists')
@@ -363,6 +364,8 @@ def main():
     parser.add_argument("--kind", choices=("ddl", "sql", "data", "document", "result_data"))
     parser.add_argument("--tier", choices=("primary", "on_demand"), help="Filter to required or lookup-only evidence")
     args = parser.parse_args()
+    if args.compact_text and not args.read_manifest:
+        parser.error('--compact-text requires --read-manifest')
     try:
         pack, manifest, bundle, plan = pack_input(args.pack)
         task = manifest["tasks"].get(args.shard)
@@ -426,7 +429,12 @@ def main():
                       browse(index, path=args.path, table=args.table, text_id=args.text, kind=args.kind, tier=args.tier))
     except (ValueError, KeyError, OSError) as exc:
         parser.exit(1, f"{exc}\n")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if args.compact_text:
+        for item in result:
+            lo, hi = item["char_range"]
+            print(f"{item['unit_id']} [{lo}:{hi}]\n{item['text']}")
+    else:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ type Question = {
   status: string;
   question: string;
   expires_at: number;
+  kind?: string;
   answer?: string;
   head_name?: string;
   task_id?: string;
@@ -73,8 +74,8 @@ export default function QaDialog({ open, sessionId, sessionName, onClose, onAnsw
 
   if (!open) return null;
 
-  async function submitAnswer(q: Question) {
-    const text = (answers[q.id] || '').trim();
+  async function submitAnswer(q: Question, decision?: string) {
+    const text = (decision ?? answers[q.id] ?? '').trim();
     if (!sessionId || !text || busyId) return;
     setBusyId(q.id);
     setError('');
@@ -134,7 +135,12 @@ export default function QaDialog({ open, sessionId, sessionName, onClose, onAnsw
                     <div className="ws-qa-body">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{q.question}</ReactMarkdown>
                     </div>
-                    {isPending ? (
+                    {isPending && q.kind === 'publication_approval' ? (
+                      <div className="ws-row ws-end">
+                        <button disabled={!!busyId} onClick={() => void submitAnswer(q, '暂不发布')}>暂不发布</button>
+                        <button disabled={!!busyId} onClick={() => void submitAnswer(q, '确认发布')}>确认发布</button>
+                      </div>
+                    ) : isPending ? (
                       <form
                         onSubmit={e => {
                           e.preventDefault();

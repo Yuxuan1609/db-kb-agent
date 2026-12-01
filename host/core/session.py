@@ -279,6 +279,9 @@ class SessionStore:
                     expires_at REAL NOT NULL
                 )
             """)
+            qa_columns = {row[1] for row in self._conn.execute("PRAGMA table_info(qa_questions)")}
+            if "kind" not in qa_columns:
+                self._conn.execute("ALTER TABLE qa_questions ADD COLUMN kind TEXT NOT NULL DEFAULT 'question'")
             self._conn.execute("CREATE INDEX IF NOT EXISTS idx_qa_session ON qa_questions(session_id)")
             # 幂等迁移：session_pins 表废弃（pin 机制文件化，W3c）
             self._conn.execute("DROP TABLE IF EXISTS session_pins")
@@ -786,7 +789,7 @@ class SessionStore:
             return {"enabled": enabled, "timeout": cap}
 
     def create_qa_question(self, session_id: str, task_id: str, identity: dict,
-                           question: str, timeout: float) -> dict:
+                           question: str, timeout: float, *, publication_approval: bool = False) -> dict:
         import time
         from core.task_runner import validate_timeout
         cap = validate_timeout(timeout)
@@ -795,7 +798,7 @@ class SessionStore:
         if identity.get("layer") not in {"L1", "L2", "L3", "l1", "l2", "l3", "l0_5_1"} or not identity.get("tool_call_id"):
             raise ValueError("QA requires layer and tool_call_id")
         with self._write_lock, self._conn:
-            if not self.get_qa_config(session_id)["enabled"]:
+            if not self.get_qa_config(session_id)["enabled"] and not publication_approval:
                 raise ValueError("Web ask_user is disabled for this session")
             task = self.get_task(task_id)
             if not task or task["session_id"] != session_id or task["status"] != "running":
@@ -803,10 +806,11 @@ class SessionStore:
             qid, now = uuid.uuid4().hex, _now()
             self._conn.execute("""INSERT INTO qa_questions
                 (id, session_id, task_id, head_id, head_name, layer, tool_call_id,
-                 question, created_at, updated_at, expires_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                 question, created_at, updated_at, expires_at, kind)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (qid, session_id, task_id, identity.get("head_id"), identity.get("head_name"),
-                 identity["layer"], identity["tool_call_id"], question, now, now, time.time() + cap))
+                 identity["layer"], identity["tool_call_id"], question, now, now, time.time() + cap,
+                 "publication_approval" if publication_approval else "question"))
             return self.get_qa_question(session_id, qid)
 
     def get_qa_question(self, session_id: str, question_id: str) -> dict | None:

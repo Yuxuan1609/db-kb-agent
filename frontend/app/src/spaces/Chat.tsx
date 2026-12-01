@@ -51,6 +51,7 @@ export type ChatProps = {
   onRequestCatalogSwitch?: (catalogRoot: string) => void;
   atlasHref?: string;
   pendingQaCount?: number;
+  publicationApproval?: string;
   onRefreshInbox?: () => void;
   theme?: string;
   onToggleTheme?: () => void;
@@ -89,6 +90,29 @@ const TOOL_NAMES: Record<string, string> = {
   db_kb_sql_outline: '提取 SQL 骨架',
   db_kb_read_doc: '读取源文档',
 };
+
+function CatalogNotice({ id }: { id: string }) {
+  const [notice, setNotice] = useState<Row | null>(null);
+  useEffect(() => {
+    let active = true;
+    setNotice(null);
+    void request(`/api/tool-calls/${encodeURIComponent(id)}?field=result&offset=0&limit=12000`)
+      .then(reply => {
+        const data = JSON.parse(reply.text);
+        if (active && data && (data.material_warning || data.todo_path)) setNotice(data);
+      }).catch(() => { /* Older hosts may only have the ordinary call trace. */ });
+    return () => { active = false; };
+  }, [id]);
+  if (!notice) return null;
+  return <div className="ws-notice">
+    {notice.material_warning && <p role="alert">{notice.material_warning}</p>}
+    {notice.todo_path && <>
+      <strong>分片 TODO · {notice.todo_done} / {notice.todo_total} 已完成</strong>
+      <ul>{(notice.next_todos || []).map((line: string) => <li key={line}>{line}</li>)}</ul>
+      <small>完整清单　{notice.todo_path}</small>
+    </>}
+  </div>;
+}
 
 export function ToolCall({ call, collapseSeq = 0 }: { call: Row; collapseSeq?: number }) {
   const [open, setOpen] = useState(false);
@@ -136,6 +160,8 @@ export function ToolCall({ call, collapseSeq = 0 }: { call: Row; collapseSeq?: n
         <small>{statusLabel(call.status)}</small>
         {call.duration_ms != null && <small>{(call.duration_ms / 1000).toFixed(1)}s</small>}
       </button>
+      {call.status === 'done' && ['catalog_builder', 'catalog_finalize'].includes(call.name) &&
+        <CatalogNotice id={call.id} />}
       {open && (
         <div className="chat-tool-payload">
           <div className="host-actions">
@@ -270,6 +296,7 @@ export default function Chat(props: ChatProps) {
     onRequestCatalogSwitch,
     atlasHref = '#/atlas',
     pendingQaCount = 0,
+    publicationApproval,
     onRefreshInbox,
     theme = 'light',
     onToggleTheme,
@@ -293,6 +320,9 @@ export default function Chat(props: ChatProps) {
   const [inspectedAsset, setInspectedAsset] = useState<AssetRef | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [qaOpen, setQaOpen] = useState(false);
+  useEffect(() => {
+    if (publicationApproval) setQaOpen(true);
+  }, [publicationApproval]);
 
   // Session & conversation states
   const [sessions, setSessions] = useState<Row[]>([]);

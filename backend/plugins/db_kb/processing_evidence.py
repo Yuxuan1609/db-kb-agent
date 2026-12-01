@@ -138,6 +138,34 @@ def _ddl_fields(text: str, evidence: dict) -> dict[str, list[dict]]:
     return result
 
 
+def _basic_document_units(path, ext, diagnostics):
+    """Recover only addressable main-body or page text, keeping the loss of precision visible."""
+    units = []
+    try:
+        if ext == ".docx":
+            from .probes import _read_docx_as_markdown
+            body = _read_docx_as_markdown(path, max_paragraphs=None)["content"]
+            if body.strip():
+                units.append((body, {"format": "docx", "part": "word/document.xml"}, "Word 正文"))
+        else:
+            from pypdf import PdfReader
+            for page_no, page in enumerate(PdfReader(path).pages, 1):
+                try:
+                    body = page.extract_text() or ""
+                except Exception as exc:
+                    diagnostics.append({"code": "page_read_failed", "page": page_no, "detail": str(exc)})
+                    continue
+                if body.strip():
+                    units.append((body, {"format": "pdf", "physical_page": page_no}, f"PDF 第 {page_no} 页"))
+                else:
+                    diagnostics.append({"code": "page_without_text", "page": page_no})
+    except Exception as exc:
+        diagnostics.append({"code": "basic_reader_failed", "detail": str(exc)})
+    if units:
+        diagnostics.append({"code": "document_basic_text", "detail": "仅恢复正文，定位精度为页或文档部件"})
+    return units, diagnostics
+
+
 def _document_units(path: Path, ext: str) -> tuple[list[tuple[str, dict, str]], list[dict]]:
     if ext == ".xlsx":
         return [
@@ -146,10 +174,16 @@ def _document_units(path: Path, ext: str) -> tuple[list[tuple[str, dict, str]], 
             for sheet in _read_xlsx_preview(path, max_rows=None)["sheets"]
         ], []
     if ext in {".docx", ".pdf"}:
-        from .doc_parser import parse_document
-
-        document = parse_document(path, ocr_mode="off", verify=True)
+        try:
+            from .doc_parser import parse_document
+            document = parse_document(path, ocr_mode="off", verify=True)
+        except Exception as exc:
+            # Native parsers can fail on import or during physical locator verification.
+            return _basic_document_units(path, ext, [{"code": "document_parser_failed", "detail": str(exc)}])
         diagnostics = list(document["integrity"].get("diagnostics", []))
+        if document["parse_outcome"] != "success":
+            diagnostics.append({"code": "document_" + document["parse_outcome"],
+                                "detail": document["integrity"].get("summary", "")})
         groups, current = [], []
         for block in document.get("evidence", []):
             diagnostics.extend({"locator": block["locator"], **item} for item in block.get("diagnostics", []))
@@ -171,6 +205,8 @@ def _document_units(path: Path, ext: str) -> tuple[list[tuple[str, dict, str]], 
             current.append((grouping, block))
         if current:
             groups.append(current)
+        if not groups:
+            return _basic_document_units(path, ext, diagnostics)
         return [
             ("\n".join(block["raw_text"] for _, block in group),
              {"format": ext[1:], "anchors": [block["locator"] for _, block in group]},
@@ -464,6 +500,12 @@ def build_processing_evidence(
         codes = record.setdefault("diagnostic_codes", [])
         if diagnostic["code"] not in codes:
             codes.append(diagnostic["code"])
+        if (diagnostic.get("affects_integrity") or diagnostic.get("page")
+                or diagnostic["code"] in {"extraction_failed", "document_partial", "document_failed", "basic_reader_failed"}):
+            detail = {k: diagnostic[k] for k in ("code", "page", "locator", "detail", "message") if k in diagnostic}
+            record.setdefault("read_details", []).append(detail)
+        if record["unit_count"] and diagnostic["code"] in {"document_partial", "document_failed", "document_basic_text", "unverified_evidence"}:
+            record["read_quality"] = "partial"
         if record["status"] == "no_units":
             record["reason"] = "extraction_diagnostics"
     missing = metadata_only.keys() - metadata_records.keys()

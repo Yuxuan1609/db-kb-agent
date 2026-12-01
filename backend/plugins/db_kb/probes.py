@@ -445,16 +445,11 @@ def _corpus_document_sections(path: Path) -> Iterator[tuple[str, dict[str, Any]]
         for sheet in _read_xlsx_preview(path, max_rows=None)["sheets"]:
             text = sheet["sheet_name"] + "\n" + "\n".join(" ".join(row) for row in sheet["sample_rows"])
             yield text, {"sheet_name": sheet["sheet_name"]}
-    elif ext == ".docx":
-        yield _read_docx_as_markdown(path, max_paragraphs=None)["content"], {}
-    elif ext == ".pdf":
-        from plugins.db_kb.doc_parser import parse_document
-
-        document = parse_document(path, ocr_mode="off", verify=False)
-        if document["parse_outcome"] == "failed":
-            raise ValueError(f"PDF text extraction failed: {document['integrity']['diagnostics']}")
-        for evidence in document["evidence"]:
-            yield evidence["raw_text"], {"locator": evidence["locator"]}
+    elif ext in {".pdf", ".docx"}:
+        from .processing_evidence import _document_units
+        units, _ = _document_units(path, ext)
+        for body, locator, _ in units:
+            yield body, {"locator": locator}
     else:
         text, _ = decode_bytes_auto(path.read_bytes())
         if ext == ".ipynb":

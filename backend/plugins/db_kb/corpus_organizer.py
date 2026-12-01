@@ -383,15 +383,12 @@ def extract_whole_document_units(path: Path, rel_path: str) -> list[dict[str, An
                     "text": text,
                 })
         return units
-    if ext == ".docx":
-        content = _read_docx_as_markdown(path, max_paragraphs=None)["content"]
-    elif ext == ".pdf":
-        from plugins.db_kb.doc_parser import parse_document
-
-        document = parse_document(path, ocr_mode="off", verify=False)
-        if document["parse_outcome"] == "failed":
-            raise ValueError(f"PDF text extraction failed: {document['integrity']['diagnostics']}")
-        content = "\n".join(ev["raw_text"] for ev in document["evidence"] if ev.get("raw_text"))
+    if ext in {".pdf", ".docx"}:
+        from .processing_evidence import _document_units
+        units, _ = _document_units(path, ext)
+        content = "\n".join(body for body, _, _ in units)
+        if not content:
+            return []
     else:
         content, _ = decode_bytes_auto(path.read_bytes())
         if ext == ".ipynb":

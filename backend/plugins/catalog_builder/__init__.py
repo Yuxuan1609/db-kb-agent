@@ -14,6 +14,10 @@ BUILDER_SCHEMA = _schema("catalog_builder",
     "Returns only execution status and receipt_path. Read that receipt for task/report paths. "
     "Launches no agents; L1 owns dispatch and review.",
     {"source_dir": {"type": "string"}, "workspace_dir": {"type": "string", "description": "Optional fresh absolute output directory"},
+     "execution_profile": {"type": "object", "additionalProperties": False, "properties": {
+         "context_tokens": {"type": "integer", "minimum": 1024}, "supports_subagents": {"type": "boolean"},
+         "target_fraction": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+         "max_fraction": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}},
      "catalog_id": {"type": "string"}, "preparation_profile": {"type": "string"},
      "mode": {"type": "string", "enum": ["create", "append"], "description": "Append processes only incoming material. For a small, self-contained shard L1 performs the M3 work itself. Delegate when the workload warrants it."},
      "catalog_root": {"type": "string", "description": "Append target, defaults to the active Catalog"},
@@ -54,9 +58,11 @@ def mount_tools(main_registry, sub_registry):
 
 def prompt_context(session_id=""):
     return ("[Catalog 生成插件 (catalog_builder)]\n"
-            "追加时，材料和目标路径已明确就先调用 catalog_builder(mode=append, source_dir=材料原路径, catalog_root=目标路径)。准备阶段已扫描输入并校验目标，按回执定位所需文件即可。单片且材料简单时，你直接在本片工作目录阅读证据、提交 M3 回传，依次 inspect、assemble、publish。工作量大或需要并行时再委派。"
+            "部署设置或回执标明 supports_subagents=false 时，先向用户列出 TODO，再由你按 TODO.md 逐项读取、保存草稿和提交；不要派子代理。"
+            "立即展示 material_warning；发布暂停时由用户在独立问答中批准，普通聊天不能代为审批。"
+            "追加时，材料和目标路径已明确就先调用 catalog_builder(mode=append, source_dir=材料原路径, catalog_root=目标路径)。准备阶段已扫描输入并校验目标，按回执定位所需文件即可。单片且材料简单时，你直接在本片工作目录阅读证据、提交 M3 回传，依次 inspect、assemble、publish。仅在本轮允许并行且有委派工具时分工。"
             "材料建库先用 catalog_builder：只做原预处理/分类/任务包，不启动代理。"
-            "全量建库由你读取主控说明、通过标准 custom_subagent 派发并收取完整报告；建库分片默认显式指定 catalog_generation role，用户指定本轮role时以用户为准。"
+            "主代理串行时亲自完成和修订每片。允许子代理并行时可通过 custom_subagent 分工并收取完整报告，委派默认用 catalog_generation role，用户指定本轮role时以用户为准。"
             "工作流片段按需由宿主 snippet 机制加载。catalog_finalize 每次只执行你选择的一个后段动作。"
             "两个工具只返回执行状态与receipt_path；先读取小回执，再按路径读取必要诊断，不整包展开Catalog。"
             "M3通过不等于语义验收；先审阅报告里的已知问题，再决定继续、修订或询问用户。")

@@ -37,6 +37,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [inbox, setInbox] = useState(0);
   const [pendingQa, setPendingQa] = useState(0);
+  const [publicationApproval, setPublicationApproval] = useState("");
   const [switchTo, setSwitchTo] = useState('');
   const [switching, setSwitching] = useState(false);
   const [busyTask, setBusyTask] = useState(false);
@@ -251,6 +252,8 @@ export default function App() {
         (x: any) => x.status === 'pending' && (!x.expires_at || x.expires_at > Date.now() / 1000),
       ).length;
       setPendingQa(pQa);
+      setPublicationApproval((qa.questions || []).find((q: any) =>
+        q.kind === 'publication_approval' && q.status === 'pending' && q.expires_at > Date.now() / 1000)?.id || '');
       setInbox(pLocks + pQa);
       setBusyTask((tasks.tasks || []).some((x: any) => ['running', 'queued'].includes(x.status)));
       for (const [key, v] of inflight.current) {
@@ -589,6 +592,7 @@ export default function App() {
               onRequestCatalogSwitch={setSwitchTo}
               atlasHref={atlasHref}
               pendingQaCount={pendingQa}
+              publicationApproval={publicationApproval}
               onRefreshInbox={() => void refreshInbox()}
               theme={theme}
               onToggleTheme={toggleTheme}

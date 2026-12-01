@@ -22,9 +22,12 @@ def _read(path):
 def _write(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _check():
@@ -52,6 +55,25 @@ def _guidance(enable, *, append=False):
     table[name] = {"enabled": True, "anchor": "system"}
     set_session_snippets(sid, table)
     return {**result, "enabled": True, "name": name, "path": str(path)}
+
+
+def report_materials(workspace, bundle, skipped=None):
+    from .quality import material_report
+    from plugins.db_kb.processing_evidence import INDEX_PATH
+    inventory = {}
+    if bundle is not None:
+        inventory.update(_read(bundle / "candidate_catalog" / INDEX_PATH)["material_inventory"])
+    inventory.update(skipped or {})
+    report = material_report(inventory)
+    path = workspace / "material_read_report.json"
+    _write(path, report)
+    result = {"material_report": str(path), "readable_count": report["readable_count"],
+              "material_count": report["material_count"], "gap_count": report["gap_count"]}
+    if report["gaps"]:
+        names = "、".join(row["path"] for row in report["gaps"][:4])
+        result["material_warning"] = (f"本批 {report['material_count']} 份材料，{report['gap_count']} 份未完整读取：{names}。"
+                                      "可补交可搜索 PDF、DOCX 或纯文本。详见材料报告。")
+    return result
 
 
 def prepare_catalog(args, **kwargs):
@@ -84,42 +106,53 @@ def prepare_catalog(args, **kwargs):
     profile = preparation_profile(args["preparation_profile"]) if args.get("preparation_profile") else {}
     algorithm = args.get("clustering_algorithm", profile.get("clustering_algorithm", defaults.get("clustering_algorithm", "macro_workload")))
     parameters = args.get("clustering_parameters", profile.get("clustering_parameters"))
+    from .settings import execution_profile
+    execution = execution_profile(args)
+    if execution and algorithm in {"macro_anchor_cost", "macro_workload"}:
+        parameters = {**(parameters or {}),
+                      "hard_char_limit": max(1, int(execution["context_tokens"] * execution["max_fraction"]) // 4)}
+        parameters.setdefault("macro_char_comfort", max(1, int(execution["context_tokens"] * execution["target_fraction"]) // 4))
     model = model_profile()
     workspace.mkdir(parents=True)
     # Frozen input receipt only: no second job scheduler, agent registry or lease.
-    inputs = {**profile, "source_dir": str(source), "catalog_id": catalog_id, "catalog_title": catalog_title,
+    inputs = {**profile, **({"execution_profile": execution} if execution else {}), "source_dir": str(source), "catalog_id": catalog_id, "catalog_title": catalog_title,
               "clustering_algorithm": algorithm, "clustering_parameters": parameters}
     _write(workspace / "inputs.json", inputs)
     result = prepare_asset_processing(source, workspace / "prepare", catalog_id=catalog_id, catalog_title=catalog_title,
-        clustering_algorithm=algorithm, clustering_parameters=parameters, document_bindings={},
+        clustering_algorithm=algorithm, clustering_parameters=parameters, document_bindings={}, require_readable=True,
         **profile.get("preparation_options", {}))
+    if result.get("status") == "no_readable_materials":
+        return {"workspace_dir": str(workspace), "status": "no_readable_materials",
+                **report_materials(workspace, workspace / "prepare"),
+                "next_step": "本批没有可读取的内容。请补交可读材料后重新扫描。"}
     _check()
     pack = workspace / "dispatch"
-    dispatched = make_pack(workspace / "prepare", pack, scope="core")
+    execution = inputs.get("execution_profile", {})
+    scope = "all" if result.get("core_clusters") == 0 else "core"
+    dispatched = make_pack(workspace / "prepare", pack, scope=scope, execution_profile=execution)
     rounds = args.get("dispatch_rounds", defaults.get("dispatch_rounds", 2))
     batch_size = args.get("batch_size") or max(1, math.ceil(dispatched["tasks"] / rounds))
+    if execution and not execution["supports_subagents"]:
+        batch_size = 1
     refresh_master_brief(pack, batch_size=batch_size)
     prompts = _read(pack / "dispatch_prompts.json")
-    prompt_files = {}
-    for sid, entry in prompts["shards"].items():
-        path = pack / "prompts" / (sid + ".md")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(entry["subagent_prompt"], encoding="utf-8")
-        prompt_files[sid] = str(path)
+    prompt_files = {sid: entry["prompt_file"] for sid, entry in prompts["shards"].items()}
     receipt = {"schema": "catalog-builder-workspace/2", "workspace_dir": str(workspace),
                "source_dir": str(source), "catalog_id": catalog_id, "catalog_title": catalog_title, "plan_id": dispatched["plan_id"],
-               "prepare_dir": str(workspace / "prepare"), "pack_dir": str(pack), "prompt_files": prompt_files}
+               "prepare_dir": str(workspace / "prepare"), "pack_dir": str(pack), "prompt_files": prompt_files,
+               **({"execution_profile": execution} if execution else {})}
     _write(workspace / "workspace.json", receipt)
     _check()
     LOG.info("catalog_prepared plan=%s workspace=%s", receipt["plan_id"], workspace)
     capacity = get_section("runtime", "task_runner_workers", default=8)
-    return {**receipt, "status": "prepared", "core_shards": dispatched["tasks"],
+    from .execution import attach_execution
+    return attach_execution(workspace, execution, {**receipt, **report_materials(workspace, workspace / "prepare"), "status": "prepared", "core_shards": dispatched["tasks"],
             "deferred_shards": dispatched["deferred"], "clustering": result["clustering"],
             "master_task": dispatched["master_task"], "recommended_batches": prompts["recommended_batches"],
             "recommended_parallelism": batch_size, "host_task_capacity": capacity,
             "capacity_sufficient": capacity >= min(batch_size, dispatched["tasks"]),
             "generation_model": model, "guidance": _guidance(args.get("load_guidance", True)),
-            "next_step": "L1 reads MASTER_TASK.md and dispatches standard custom_subagent calls; no agent has been launched."}
+            "next_step": "阅读 MASTER_TASK.md。主代理可以亲自处理；允许并行且工具可用时可按批次分工，最后核对每片报告。"})
 
 
 def _workspace(value):
@@ -141,7 +174,7 @@ def _workspace(value):
 def _report_paths(root):
     """Inventory artifacts without loading earlier phases into another tool reply."""
     return {relative: str(root / relative) for relative in (
-        "workspace.json", "inputs.json", "append_change.json", "matched_nodes.json", "dispatch/MASTER_TASK.md", "dispatch/dispatch_prompts.json",
+        "material_read_report.json", "dispatch/TODO.md", "workspace.json", "inputs.json", "append_change.json", "matched_nodes.json", "dispatch/MASTER_TASK.md", "dispatch/dispatch_prompts.json",
         "assembled/assembly.json", "assembled/m3.json", "post_shard/run.json",
         "post_shard/post_shard_synthesis_pack.json", "migration.json", "delivery_manifest.json",
     ) if (root / relative).is_file()}
@@ -165,7 +198,9 @@ def inspect_workspace(root, receipt, manifest, args):
         row["prompt_file"] = receipt["prompt_files"][sid]
         row["work_dir"] = str(root / "dispatch/tasks" / sid / "work")
         rows[sid] = row
-    return {"status": "inspected", "workspace_dir": str(root), "plan_id": receipt["plan_id"],
+    from .execution import execution_todo
+    todo = execution_todo(root, receipt["execution_profile"], report["tasks"]) if receipt.get("execution_profile") else {}
+    return {**todo, "status": "inspected", "workspace_dir": str(root), "plan_id": receipt["plan_id"],
             **{key: report[key] for key in ("categories", "expected_shards", "deferred_shards", "unexpected_returns")},
             "structural_ready": all(row["status"] == "validated" for row in report["tasks"].values()),
             "requires_host_review": True, "tasks": rows, "offset": offset,
@@ -181,7 +216,7 @@ def finalize_catalog(args, **kwargs):
     action = args["action"]
     if receipt.get("mode") == "append":
         from .append import finalize
-        return finalize(root, receipt, manifest, args)
+        return finalize(root, receipt, manifest, args, confirm=kwargs.get("confirm_publication"))
     if "domain_id" in args:
         raise ValueError("domain_id is an append assembly option")
     if action == "inspect":
@@ -216,7 +251,22 @@ def finalize_catalog(args, **kwargs):
         source = Path(receipt["source_dir"])
         if target.is_relative_to(source) or source.is_relative_to(target) or root.is_relative_to(target):
             raise ValueError("Delivery must stay separate from materials and workspace")
-        delivery = package_catalog_delivery(root / "logical_catalog", target, manifest_path=root / "delivery_manifest.json")
+        from .quality import publication_gate
+        from plugins.db_kb.asset_loader import load_knowledge_assets
+        from plugins.db_kb.catalog_delivery import delivery_file_fingerprint
+        source_catalog = root / "logical_catalog"
+        reviewed = delivery_file_fingerprint(source_catalog)
+        expected = kwargs.get("expected_publication_fingerprint")
+        if expected is not None and reviewed != expected:
+            from plugins.db_kb.asset_mutations import StaleCatalogError
+            raise StaleCatalogError("Publication files changed since review")
+        pending = publication_gate(root, load_knowledge_assets(source_catalog), target,
+                                   confirm=kwargs.get("confirm_publication"))
+        if pending:
+            return {"action": action, "workspace_dir": str(root), "result": pending,
+                    "report_paths": {"publication_review": pending["review_path"]}}
+        delivery = package_catalog_delivery(source_catalog, target,
+            manifest_path=root / "delivery_manifest.json", expected_file_fingerprint=reviewed)
         from plugins.db_kb.engine import get_kb_workspace
         get_kb_workspace().register_catalog_root(target)
         result = {key: delivery[key] for key in ("status", "output_catalog", "summary", "invariants", "output_content_fingerprint")}
@@ -232,7 +282,7 @@ def finalize_catalog(args, **kwargs):
 def _receipt_summary(value):
     """A small navigation summary; complete diagnostics remain in result_path."""
     result = value.get("result", value)
-    keys = ("status", "view_status", "structural_ready", "core_shards", "deferred_shards",
+    keys = ("status", "gap_count", "readable_count", "material_count", "material_warning", "review_path", "message", "todo_path", "todo_done", "todo_total", "view_status", "structural_ready", "core_shards", "deferred_shards",
             "task_prompt", "evidence_units", "evidence_chars", "expected_shards", "exceptions", "domain_count", "node_count", "edge_count", "text_count",
             "route", "model", "workers", "llm_calls", "retries")
     summary = {key: result[key] for key in keys if key in result and
@@ -273,7 +323,13 @@ def _tool_receipt(action, operation, args, **kwargs):
                       "review_instruction": "Read this summary and the required report/review/note paths before "
                           "choosing another phase. Execution success is not semantic acceptance. "
                           "Read large result files selectively; do not dump a whole Catalog into context."})
-        return {"status": "success", "receipt_path": str(path)}
+        notice = {key: value[key] for key in ("status", "next_step") if value.get("status") in {"no_readable_materials", "no_readable_changes"}}
+        notice.update({key: value[key] for key in ("material_warning", "material_report") if value.get("material_warning") and key in value})
+        if value.get("todo_path"):
+            notice.update({key: value[key] for key in ("todo_path", "todo_total", "todo_done", "next_todos", "supports_subagents")})
+        if value.get("result", {}).get("status") == "pending_user_confirmation" and value["result"].get("review_path"):
+            notice.update({key: value["result"][key] for key in ("status", "message", "review_path")})
+        return {"status": "success", "receipt_path": str(path), **notice}
     except (SuspendSignal, LLMUnavailable):
         raise
     except Exception as exc:

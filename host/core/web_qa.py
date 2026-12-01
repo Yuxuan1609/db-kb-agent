@@ -22,10 +22,10 @@ def enabled() -> bool:
     return settings()["enabled"]
 
 
-def ask(question: str, timeout: float | None = None) -> dict:
+def ask(question: str, timeout: float | None = None, *, publication_approval: bool = False) -> dict:
     """Persist a question, wait cooperatively, and return only its own answer."""
     from core.task_runner import validate_timeout
-    if not enabled():
+    if not (get_call_context().get("web_qa") if publication_approval else enabled()):
         return {"error": "Web ask_user is disabled for this session"}
     sid, task_id = get_task_context()
     identity = get_call_context()
@@ -34,7 +34,7 @@ def ask(question: str, timeout: float | None = None) -> dict:
     cap = validate_timeout(settings()["timeout"] if timeout is None else timeout)
     store = get_session_store()
     pause_controller.check(task_id)
-    row = store.create_qa_question(sid, task_id, identity, question, cap)
+    row = store.create_qa_question(sid, task_id, identity, question, cap, publication_approval=publication_approval)
     question_id = row["id"]
     deadline = time.monotonic() + cap
     try:

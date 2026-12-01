@@ -35,7 +35,12 @@ def projected_costs(projection):
 
 def resolve_parameters(parameters=None):
     p = dict(parameters or {})
+    hard_limit = p.pop("hard_char_limit", None)
     extra = {k: p.pop(k, v) for k, v in EXTRA.items()}
+    if hard_limit is not None:
+        if type(hard_limit) is not int or hard_limit < 1:
+            raise ValueError("hard_char_limit must be a positive integer")
+        extra["hard_char_limit"] = hard_limit
     if type(extra['macro_char_comfort']) is not int or extra['macro_char_comfort'] < 1:
         raise ValueError('macro_char_comfort must be a positive integer')
     for key in ('minimum_cost_reduction', 'max_cut_edge_fraction'):
@@ -107,14 +112,45 @@ outputs, SCCs and corroborated sibling tracks cannot be separated by this pass.
     return sorted(groups), decisions
 
 
+def bounded_groups(groups, forward, costs, limit):
+    """Keep an atomic node intact. Prefer adjacent members within each load-bounded bin."""
+    result, decisions = [], []
+    for group in groups:
+        ordered = sorted(group, key=lambda n: (-costs.get(n, 0), n))
+        total = sum(costs.get(n, 0) for n in group)
+        if total <= limit or len(group) == 1:
+            result.append(sorted(group))
+            continue
+        bins, loads = [], []
+        for node in ordered:
+            cost = costs.get(node, 0)
+            choices = []
+            for i, members in enumerate(bins):
+                if loads[i] + cost <= limit:
+                    adjacent = sum(n in forward.get(node, ()) or node in forward.get(n, ()) for n in members)
+                    choices.append((-adjacent, -loads[i], i))
+            if choices:
+                i = min(choices)[-1]
+                bins[i].append(node)
+                loads[i] += cost
+            else:
+                bins.append([node])
+                loads.append(cost)
+        result.extend(sorted(members) for members in bins)
+        decisions.append({"phase": "context_capacity_split", "node_ids": sorted(group),
+                          "estimated_chars": total, "limit": limit, "result_group_count": len(bins),
+                          "reason": "Group exceeds the material budget; partition atomic members by cost and adjacency."})
+    return result, decisions
+
+
 def macro_anchor_strategy(projection, *, parameters=None, rng=None, features=None):
     resolved = resolve_parameters(parameters)
     kinds,costs=projected_costs(projection)
-    if not kinds or not any(k == 'temp_pipeline' for k in kinds.values()):
+    if not resolved.get('hard_char_limit') and (not kinds or not any(k == 'temp_pipeline' for k in kinds.values())):
         raise ValueError('macro_anchor_cost requires a frozen macro graph projection')
     if features and 'fixed_core_groups' in features:
         raise ValueError('Macro candidates must recluster; frozen groups are a separate control')
-    base_params = {k: v for k, v in resolved.items() if k not in EXTRA}
+    base_params = {k: v for k, v in resolved.items() if k not in EXTRA and k != "hard_char_limit"}
     out = anchor.anchor_relation_strategy(projection, parameters=base_params, rng=rng, features=features)
     signals = build_signals(projection, base_params)
     struct = anchor._extract_structural_graph(projection, signals, base_params)
@@ -123,6 +159,9 @@ def macro_anchor_strategy(projection, *, parameters=None, rng=None, features=Non
     for cluster in out['clusters']:
         split, why = cost_stages(cluster['member_ids'], struct['core_forward'], costs, pairs, resolved)
         groups.extend(split); decisions.extend(why)
+    if resolved.get("hard_char_limit"):
+        groups, fallback = bounded_groups(groups, struct["core_forward"], costs, resolved["hard_char_limit"])
+        decisions.extend(fallback)
     routes = route_documents(signals, groups, base_params)
     out['clusters'] = [{'cluster_id': stable_id('cluster', sorted(group)), 'member_ids': sorted(group),
         'family_ids': anchor._route_families_for_group(tuple(group), signals, struct, base_params),
@@ -186,7 +225,7 @@ def macro_workload_strategy(projection, *, parameters=None, rng=None, features=N
             'input_macro_scc_may_span_tasks':True,'result_group_count':len(bins),
             'cost_upper_bound_before':cost,'cost_upper_bound_after':max(sum(pipes.get(n,0) for n in g) for g in bins),
             'reason':'Separate expensive atomic workflows; physical interfaces retain unique writers and explicit cross-task references.'})
-    p={k:v for k,v in resolved.items() if k not in EXTRA}
+    p={k:v for k,v in resolved.items() if k not in EXTRA and k != "hard_char_limit"}
     signals=build_signals(projection,p);struct=anchor._extract_structural_graph(projection,signals,p)
     routes=route_documents(signals,groups,p)
     base['clusters']=[{'cluster_id':stable_id('cluster',sorted(group)),'member_ids':sorted(group),

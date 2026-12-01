@@ -1,15 +1,17 @@
-# 并行 session 手测交接
+# 分片工作手册
+
+先看本轮 MASTER_TASK.md。主代理串行时，由当前会话逐片完成。允许子代理并行时，每片由一位执行者负责。包内有 TODO.md 时，两种模式都按本片清单逐批读取、保存草稿；请在本片 work 下按 TASK.md 中的命令执行。
 
 ## 新版管道包（shard-delivery/3）
 
 先按本片 TASK.md 进入 work，版本以冻结模板为准。新计划 2.0 使用本节流程；下方旧包说明继续用于 shard-delivery/1、2 的重放。
 
-context.json 与 materials.json 是磁盘冻结索引，包含机器核验所需的完整事实，不作为整篇提示词阅读。先用下面的 CLI 选择对象和范围；大管道从 `--limit 5` 或 `--local-id LOCAL_ID` 开始，字段骨架优先指定 `--skeleton NODE_ID`，按需继续翻页。不要把磁盘索引体积当成子代理必须阅读的原文量。
+context.json 与 materials.json 是磁盘冻结索引，包含机器核验所需的完整事实，不作为整篇提示词阅读。先用下面的 CLI 选择对象和范围；大管道从 `--limit 5` 或 `--local-id LOCAL_ID` 开始，字段骨架优先指定 `--skeleton NODE_ID`，按需继续翻页。不要把磁盘索引体积当成本片必须阅读的原文量。
 
 导航默认每页 20 项。topology 的 nodes_page/edges_page、skeleton 的 pages、管道记录的 detail_pages 分别报告总数和 next_offset；按提示继续传 `--offset`。未指定对象的 skeleton 只列身份和数量，指定对象再查字段。pipeline 记录目录仅给字段数量，指定 local_id 后才读该记录的字段页；关联边界/诊断也按局部对象限制，graph_counts 是全图数量。不要将第一页当成全部工作范围。
 
 - 用 `python -m plugins.db_kb.shard_materials PACK SHARD --topology` 查看宏观图，`--pipeline NODE_ID` 显式展开内部记录（加 `--todo-only` 只看需填报语义解释的 `explanation` 步骤，`--offset/--limit` 分页），`--script-dag TEXT_ID` 查看版本化步骤，`--skeleton [NODE_ID|EDGE_ID|LOCAL_ID|TEXT_ID]` 区分已登记槽位、物理表字段、边/步骤的确定性映射候选或文本槽位说明。导航不授予阅读回执。
-- `--tier primary` 按原始工作路径列必读区间及理由。用 `--read-required UNIT_ID` 读取清单范围（同族脚本基线在同一分片内只自动展开一次；采样初始化或版本差异单元读齐 `required_ranges` 后可直接引用整条单元或对应语句区间）；进一步取证用 `--read-step STEP_ID`、`--read-edge EDGE_ID`、`--read-range UNIT_ID START END` 或 `--read-manifest requests.json`。manifest 内容为 `[{"unit_id":"…","char_range":[0,120]}]`；所有请求校验成功才登记回执。Unicode 区间从 0 起、右端不含，两个已读段中间的空隙不算已读。原 read/--page 入口也可用。
+- `--tier primary` 按原始工作路径列必读区间及理由。有阅读批次时用 `--read-manifest … --compact-text`，旧包无批次清单时用 `--read-required UNIT_ID` 读取清单范围（同族脚本基线在同一分片内只自动展开一次；采样初始化或版本差异单元读齐 `required_ranges` 后可直接引用整条单元或对应语句区间）；进一步取证用 `--read-step STEP_ID`、`--read-edge EDGE_ID`、`--read-range UNIT_ID START END` 或 `--read-manifest requests.json`。manifest 内容为 `[{"unit_id":"…","char_range":[0,120]}]`；所有请求校验成功才登记回执。Unicode 区间从 0 起、右端不含，两个已读段中间的空隙不算已读。原 read/--page 入口也可用。
 - 固定值初始化可只读写入头与样本，`reading_supports=structure_only` 不能证明未读枚举值。`--plan-sql UNIT --purpose literal_lookup --literal 值` 给出具体值的范围，再实际读取。`--diff-sql LEFT_UNIT RIGHT_UNIT` 只用于差异定位，相同骨架不等于业务等价，各版本的读取分别统计。
 - 管道整体说明填 nodes，局部步骤填 `pipeline_details[pipeline_node_id][local_id]` 的回执和 semantic。程序生成的局部表实例和管道连接保留结构回执，不强制逐项重写解释。步骤只写有依据的摘要、局部字段说明和映射。外层管道没有物理字段，成员、顺序、边界与 ID 不可由语义回传修改。
 - 正式工作项交 observed、insufficient 或有证据的 disputed；只读未查看项可交 readonly_unchecked。已有有效摘要可以确认沿用。没有增量与没有解释分别统计，省略未加工的空语义字段。
@@ -29,13 +31,13 @@ context.json 与 materials.json 是磁盘冻结索引，包含机器核验所需
 
 ## 旧包流程与共同约定
 
-先从派发表打开 `tasks/<shard_id>/TASK.md`，将该页作为这片子代理的提示词。按其中的 PowerShell 命令进入 `tasks/<shard_id>/work/`。自编脚本、草稿、手记和反馈都在自己的 work 中，临时文件进入其 `tmp/`。每次新开终端先运行本片 enter.ps1；若宿主每条命令使用独立 shell，将进入命令与工作命令放在同一次调用。协调 session 保管包级 manifest、证据、正式回传和编译输出。
+先从派发表打开 `tasks/<shard_id>/TASK.md`，将该页作为本片执行者的任务说明。按其中的 PowerShell 命令进入 `tasks/<shard_id>/work/`。自编脚本、草稿、手记和反馈都在自己的 work 中，临时文件进入其 `tmp/`。每次新开终端先运行本片 enter.ps1；若宿主每条命令使用独立 shell，将进入命令与工作命令放在同一次调用。协调 session 保管包级 manifest、证据、正式回传和编译输出。
 
 按 `TASKS.md` 遍历本轮实际派发的各片。使用 `--scope core` 出包时，只给含核心表的簇生成任务。独立表、脚本或文档的主责仍在冻结计划内，另列在 `deferred_tasks.json`（有暂缓项时）。核心片可以引用其表及证据，暂缓 owner 的文档贡献会登记为待处理。收齐派发表即可编译本轮候选，暂缓资产沿用冻结基线。
 
 分类描述本片主责的资产构成。具体聚类依据、核心与只读表、跨片依赖和工作量在本片 context 中。`upstream_shards` 表示引用关系，`deferred_upstream_shards` 中的主责无需开 session。协调 session 用 `python -m plugins.db_kb.shard_assembly status PACK` 看应交、已交、缺失和暂缓。加 `--validate` 可批量核对本地成品和证据回执。M3 验收用 check 或 assemble。
 
-**临时手记（选填）。** 在本片 work 的 `note.md` 用自然文本记下子代理自己发现的潜在问题、边界不清、分类不顺手或值得下一轮再看的线索。有原文件名、表名或具体例子时可以顺手记下，没有固定格式。可以空缺。status 只列出手记路径，正式交付、并图、L1 异常队列与 M3 都不读取其内容。
+**临时手记（选填）。** 在本片 work 的 `note.md` 用自然文本记下本片执行者发现的潜在问题、边界不清、分类不顺手或值得下一轮再看的线索。有原文件名、表名或具体例子时可以顺手记下，没有固定格式。可以空缺。status 只列出手记路径，正式交付、并图、L1 异常队列与 M3 都不读取其内容。
 
 需要汇总分片反馈时，可将 `../review.template.json` 复制到 work 下的 `review.json`。选“合理、需拆分、需合并、需移动资产、待判断”之一，给原因及涉及的其他 shard。分类反馈与临时手记均独立于资产补丁，也不影响收齐判定。
 
