@@ -83,7 +83,7 @@ Open in your browser:
 - `http://127.0.0.1:8093/` — Three-column conversational Agent Workbench
 - `http://127.0.0.1:8093/#/atlas` — Full-width Knowledge Topology Studio
 
-> **Inspect the UI without API keys**: Append `--dump` to `tools\start.py` to launch in prompt-dump dry-run mode without invoking any live LLM.
+> **Inspect the UI without API keys**: Append `--dump` to `tools\start.py` to launch in prompt-dump dry-run mode without invoking any live LLM. Running `tools\start.py` without `--dump` requires `DEEPSEEK_API_KEY` in `runtime\.env` (and `CATALOG_GENERATION_API_KEY` for catalog generation).
 
 Ask the main agent to “process one shard at a time” or “allow parallel workers.” To make either choice the default or tune the reading budget, use the [build settings sheet](docs/reference/CATALOG_SETTINGS.md). Partial PDF/Word reads are reported, and substantial coverage gaps pause publication for human approval. [Deployment instructions](docs/USAGE.md#受限部署与发布前核对)
 

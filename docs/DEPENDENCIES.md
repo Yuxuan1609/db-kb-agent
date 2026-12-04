@@ -4,6 +4,8 @@
 
 源码声明 Python >=3.11。本次交付基线实际环境为 **Windows x64、Python 3.13.14**，不表示已验证其他系统或所有 Python 版本。宿主终端优先使用 `pwsh`，其次 Windows PowerShell，再回退系统命令解释器；当前交付以 Windows 使用方式说明。
 
+> **Windows 长路径提醒**：若默认未开启系统 `LongPathsEnabled`（260 字符限制），建议将 `workspace_dir` 与运行目录置于较短路径（例如 `D:\work`），或在系统设置/注册表启用 Win32 长路径，运行 pytest 时也可附加 `--basetemp=D:\_pt`。
+
 依赖文件位于交付包根目录：
 
 | 文件 | 安装范围 |

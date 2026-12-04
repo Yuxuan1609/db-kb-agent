@@ -146,8 +146,10 @@ def prepare_catalog(args, **kwargs):
     LOG.info("catalog_prepared plan=%s workspace=%s", receipt["plan_id"], workspace)
     capacity = get_section("runtime", "task_runner_workers", default=8)
     from .execution import attach_execution
+    split_warning = next((d.get("message") for d in result.get("diagnostics", []) if isinstance(d, dict) and d.get("code") == "requires_catalog_split"), None)
     return attach_execution(workspace, execution, {**receipt, **report_materials(workspace, workspace / "prepare"), "status": "prepared", "core_shards": dispatched["tasks"],
             "deferred_shards": dispatched["deferred"], "clustering": result["clustering"],
+            **({"catalog_split_warning": split_warning} if split_warning else {}),
             "master_task": dispatched["master_task"], "recommended_batches": prompts["recommended_batches"],
             "recommended_parallelism": batch_size, "host_task_capacity": capacity,
             "capacity_sufficient": capacity >= min(batch_size, dispatched["tasks"]),
@@ -282,7 +284,7 @@ def finalize_catalog(args, **kwargs):
 def _receipt_summary(value):
     """A small navigation summary; complete diagnostics remain in result_path."""
     result = value.get("result", value)
-    keys = ("status", "gap_count", "readable_count", "material_count", "material_warning", "review_path", "message", "todo_path", "todo_done", "todo_total", "view_status", "structural_ready", "core_shards", "deferred_shards",
+    keys = ("status", "gap_count", "readable_count", "material_count", "material_warning", "catalog_split_warning", "review_path", "message", "todo_path", "todo_done", "todo_total", "view_status", "structural_ready", "core_shards", "deferred_shards",
             "task_prompt", "evidence_units", "evidence_chars", "expected_shards", "exceptions", "domain_count", "node_count", "edge_count", "text_count",
             "route", "model", "workers", "llm_calls", "retries")
     summary = {key: result[key] for key in keys if key in result and

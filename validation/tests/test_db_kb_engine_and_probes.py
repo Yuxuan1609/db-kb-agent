@@ -279,6 +279,9 @@ def test_stage2_internal_step_pruning_capacity_and_3layer_doc_routing(tmp_path):
     # When total valid tables exceed max_visible + max_backend, requires_catalog_split becomes True
     tight_plan = build_table_first_corpus_plan(tmp_path, max_visible_tables=1, max_backend_tables=2)
     assert tight_plan["data_node_plan"]["requires_catalog_split"] is True
+    split_warnings = [d for d in tight_plan["diagnostics"] if d.get("code") == "requires_catalog_split"]
+    assert len(split_warnings) == 1 and split_warnings[0]["severity"] == "warning"
+    assert "split" in split_warnings[0]["message"].lower()
 
     # 4. 3-Layer Non-SQL whole-document routing + standalone TextAsset fallback
     routing_by_path = {item["rel_path"]: item["matched_clusters"] for item in plan["document_routing"]}

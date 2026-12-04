@@ -463,7 +463,7 @@ def _finalize(root, info, manifest, args, *, confirm=None, approved_assembly=Non
             submitted = {file.stem: read_json(file) for file in returns}
             revisions = {sid: canonical_hash(value) for sid, value in submitted.items()}
             revision = canonical_hash(revisions)
-            assembly = root / 'assemblies' / revision
+            assembly = root / 'asm' / revision[:16]
             if action == 'publish' and not change:
                 raise ValueError('Assemble and review the batch before publication')
             if approved_assembly is not None and canonical_hash(change) != approved_assembly:
@@ -478,15 +478,13 @@ def _finalize(root, info, manifest, args, *, confirm=None, approved_assembly=Non
                 if info['plan_id'] and not assembly.exists():
                     # Assemble a frozen copy even if a worker concurrently revises its slot.
                     assembly.parent.mkdir(exist_ok=True)
-                    with tempfile.TemporaryDirectory(dir=assembly.parent) as temp:
-                        ready = Path(temp) / 'assembled'
+                    with tempfile.TemporaryDirectory(prefix='r-', dir=assembly.parent) as temp:
                         frozen_files = []
                         for sid, reply in submitted.items():
                             file = Path(temp) / (sid + '.json')
                             write_json(file, reply)
                             frozen_files.append(file)
-                        run_assembly(root / 'dispatch', frozen_files, ready)
-                        ready.rename(assembly)
+                        run_assembly(root / 'dispatch', frozen_files, assembly)
                 if info['plan_id']:
                     compiled = read_json(assembly / 'm3.json')
                     from plugins.db_kb.processing_compiler import _file_map

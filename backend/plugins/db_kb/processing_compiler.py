@@ -737,11 +737,11 @@ def compile_semantic_patches(
     # Stage on the same volume as output so the final rename publishes the
     # complete directory. TemporaryDirectory also removes failed staging.
     parent = output.parent if output is not None and not preview else None
-    with TemporaryDirectory(prefix=".processing-compile-", dir=parent) as temporary:
+    with TemporaryDirectory(prefix=".c-", dir=parent) as temporary:
         intended_parent = parent if parent is not None else Path(gettempdir()).resolve()
         if not Path(temporary).resolve().is_relative_to(intended_parent):
             _fail("invalid_output", "Compiler staging escaped its intended parent")
-        stage = Path(temporary) / "catalog"
+        stage = Path(temporary) / "c"
         if fast_check and preview and output is None:
             shutil.copytree(catalog_root, stage, ignore=shutil.ignore_patterns("processing"))
         else:

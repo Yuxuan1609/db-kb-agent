@@ -199,3 +199,13 @@ def test_manual_publication_question_is_independent_of_chat_setting(tmp_path):
         assert not store.finish_qa_question(sid, question["id"], "answered", "确认发布")
     finally:
         store.close()
+
+
+def test_missing_api_key_reports_expected_env_var(monkeypatch):
+    from core.llm_factory import _build_from_raw
+
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setenv("COGNITIVE_LLM", "")
+    with pytest.raises(ValueError, match="DEEPSEEK_API_KEY"):
+        _build_from_raw({"main_llm": {"provider": "deepseek"}}, role="main")
+    assert "catalog_split_warning" in service._receipt_summary({"catalog_split_warning": "请拆分 Catalog"})

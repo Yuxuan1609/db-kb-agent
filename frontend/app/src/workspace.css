@@ -33,6 +33,7 @@
 .ws-shell {
   display: grid;
   grid-template-columns: var(--sessions-width) var(--splitter-size) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -254,7 +255,8 @@ button.danger {
 
 .conversation-bar {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   align-items: center;
   padding: 12px 24px;
   flex-shrink: 0;
@@ -263,7 +265,7 @@ button.danger {
 }
 
 .conversation-title {
-  flex: 1;
+  flex: 1 0 180px;
   min-width: 0;
 }
 
@@ -287,6 +289,10 @@ button.danger {
 
 .header-actions {
   display: flex;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  justify-content: flex-end;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
@@ -1202,11 +1208,30 @@ button.danger {
     padding: 10px 12px;
     flex-wrap: wrap;
   }
+  .header-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
   #chat {
     padding: 16px 12px;
+    min-height: 140px;
   }
   #composer {
     padding: 8px 12px 10px;
+  }
+  #composer-controls {
+    max-height: 22dvh;
+  }
+  #input-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #msg-input {
+    flex: 1 0 100%;
+    min-height: 52px;
+  }
+  .send-actions {
+    margin-left: auto;
   }
   .ctx-cols {
     flex-direction: column;
@@ -1222,7 +1247,12 @@ button.danger {
     padding: 10px 14px;
     gap: 8px;
   }
+  .atlas-studio-bar .context-title {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
   .atlas-studio-bar .catalog-control {
+    flex: 1 1 100%;
     margin-left: 0;
     max-width: 100%;
   }

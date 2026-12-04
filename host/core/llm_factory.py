@@ -65,6 +65,11 @@ def _build_from_raw(raw: dict, role: str = "main", model=None,
     base_url = cfg.get("base_url") or defaults.get("base_url", "https://api.deepseek.com")
     api_key_env = cfg.get("api_key_env") or defaults.get("api_key_env", "DEEPSEEK_API_KEY")
     api_key = cfg.get("api_key") or os.environ.get(api_key_env, "")
+    if not api_key:
+        raise ValueError(
+            f"Missing API key for role '{role}' (provider={provider}): "
+            f"set {api_key_env} in .env or environment variables (or run with --dump for offline UI preview)."
+        )
     if protocol == "google":
         if not (model or cfg.get("model")):
             raise ValueError("Google native protocol requires an explicit model")

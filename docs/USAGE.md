@@ -112,7 +112,8 @@ npm run dev
 默认回归不调用真实 LLM。`run_tests.py` 仅在测试子进程里注入无效的占位密钥，满足少量只构造 SDK 客户端的测试，不改 `.env` 或运行配置。直接执行 `python -m pytest tests/ -q` 时也需在测试进程设置非空的 `CATALOG_GENERATION_API_KEY`；否则构造客户端的用例会因脱敏后的空密钥失败。依赖未随包附带的历史材料 / 完整 Catalog 的用例可能跳过，不能用这些跳过项宣称完整业务库已复验。
 
 - **目录里没有 Catalog**：检查 `runtime/config.yaml` 的 `catalog_library.roots`，保留装配后的 Demo 路径。
-- **API 密钥错误**：检查 `.env` 变量名、当前进程的同名环境变量及对应 role 的供应方地址。
+- **API 密钥错误**：检查 `.env` 变量名（`DEEPSEEK_API_KEY`、`CATALOG_GENERATION_API_KEY`）、当前进程的同名环境变量及对应 role 的供应方地址。尚未填写密钥时，启动命令可追加 `--dump` 先行预览界面。
+- **Windows 长路径报错（`WinError 3`）**：若系统未启用 `LongPathsEnabled`，建库/追加的 `workspace_dir` 建议使用较短绝对路径，或跑测时追加 `--basetemp=D:\_pt`。
 - **模型不可用或超时**：核对模型名、账户权限和供应方响应；替身模式通过不代表真实模型可用。
 - **前端改动未显示**：源码构建后，还需更新正在运行的 `runtime/web/static/`。
 - **PDF / DOCX 导入失败**：先确认安装本包 `requirements.txt`；扫描版 PDF 的 OCR 还需可选依赖与凭据。

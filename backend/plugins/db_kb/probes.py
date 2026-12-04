@@ -829,6 +829,21 @@ def build_table_first_corpus_plan(
         max_visible_tables=max_visible_tables,
         max_backend_tables=max_backend_tables,
     )
+    if data_node_plan.get("requires_catalog_split"):
+        total_candidates = len(
+            lifecycle["core_produced"]
+            + lifecycle["global_super_hub_upstreams"]
+            + lifecycle["domain_specific_upstreams"]
+        )
+        diagnostics.append({
+            "code": "requires_catalog_split",
+            "severity": "warning",
+            "message": (
+                f"Candidate physical tables ({total_candidates}) exceed single-catalog capacity "
+                f"({data_node_plan['max_visible_tables']} visible + {data_node_plan['max_backend_tables']} backend). "
+                "Please split materials into multiple business catalogs; excess tables beyond the cap are truncated."
+            ),
+        })
 
     return {
         "source_root": str(root),

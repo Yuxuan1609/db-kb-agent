@@ -853,8 +853,8 @@ def run_assembly(pack, files, output, *, preview=False, review=None):
         raise ValueError(f"Choose a fresh assembly output: {output}")
     report = run.assemble([_read_reply(file) for file in files], partial=preview, review=review)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as tmp:
-        stage = Path(tmp) / "output"
+    with TemporaryDirectory(prefix=".a-", dir=output.parent) as tmp:
+        stage = Path(tmp) / "o"
         stage.mkdir()
         compiled = compile_semantic_patches(run.frozen.bundle, report["patches"], stage / "catalog", preview=preview,
             view_context={"dispatch_scope": report["dispatch_scope"], "active_shards": sorted(run.active_tasks),
